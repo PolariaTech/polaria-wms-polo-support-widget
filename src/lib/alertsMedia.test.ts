@@ -5,7 +5,7 @@ import { setLocale } from '../i18n';
 
 const MIB = 1024 * 1024;
 
-const { disparar } = vi.hoisted(() => ({ disparar: vi.fn() }));
+const { disparar } = vi.hoisted(() => ({ disparar: vi.fn(() => Promise.resolve()) }));
 vi.mock('sweetalert2', () => ({ default: { fire: disparar } }));
 
 beforeEach(() => {

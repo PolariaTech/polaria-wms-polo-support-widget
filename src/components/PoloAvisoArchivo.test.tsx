@@ -6,7 +6,7 @@ import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from '../l
 import { quitarAviso } from '../lib/poloAlerts';
 import { setLocale } from '../i18n';
 
-const { disparar } = vi.hoisted(() => ({ disparar: vi.fn() }));
+const { disparar } = vi.hoisted(() => ({ disparar: vi.fn(() => Promise.resolve()) }));
 vi.mock('sweetalert2', () => ({ default: { fire: disparar } }));
 
 const AVISO_TIPO = 'No puedo recibir «clip.exe». Acepto imágenes y videos MP4 o MOV.';

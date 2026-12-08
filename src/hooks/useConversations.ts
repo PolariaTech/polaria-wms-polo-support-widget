@@ -195,7 +195,7 @@ export function useConversations(): UseConversationsResult {
       convId,
       setTimeout(() => {
         flushTimersRef.current.delete(convId);
-        void flushMessagesRef.current(convId);
+        flushMessagesRef.current(convId).catch((motivo: unknown) => console.warn('No se pudo sincronizar los mensajes:', motivo));
       }, MESSAGE_SYNC_DEBOUNCE_MS),
     );
   };
@@ -245,7 +245,7 @@ export function useConversations(): UseConversationsResult {
     const ok = saveConversations(conversations);
     if (!ok && !quotaWarningShown) {
       quotaWarningShown = true;
-      void showStorageQuotaError();
+      showStorageQuotaError().catch((motivo: unknown) => console.warn('No se pudo mostrar el aviso de cuota:', motivo));
     }
   }, [conversations, remote]);
 

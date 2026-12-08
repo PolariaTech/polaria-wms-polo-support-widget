@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import type { MediaRejection } from './selectedMedia';
 import { esPolo } from './backendConfig';
 import { mostrarAviso, mostrarDialogoInfo, pedirConfirmacion } from './poloAlerts';
+import { avisarFallo } from './avisarFallo';
 
 const THEME = {
   background: 'rgba(0, 229, 204, 0.08)',
@@ -34,12 +35,12 @@ export async function showImageTypeError(fileType: string): Promise<void> {
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({
+  Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageTypeTitle'),
     text: texto,
-  });
+  }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
 /**
@@ -54,12 +55,12 @@ export async function showImageContentMismatchError(fileName: string): Promise<v
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({
+  Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageMismatchTitle'),
     text: texto,
-  });
+  }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
 /** Se dispara cuando el archivo seleccionado excede IMAGE_VALIDATION.MAX_FILE_SIZE, antes de leerlo. */
@@ -72,12 +73,12 @@ export async function showImageTooLargeError(fileSizeBytes: number): Promise<voi
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({
+  Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageTooLargeTitle'),
     text: texto,
-  });
+  }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
 /** Se dispara la primera vez que falla el guardado del historial en localStorage (típicamente cuota excedida) — sin esto, el fallo solo queda en `console.warn` y el usuario cree que su historial se está guardando cuando no es así. */
@@ -87,12 +88,12 @@ export async function showStorageQuotaError(): Promise<void> {
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({
+  Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertQuotaTitle'),
     text: t('alertQuotaText'),
-  });
+  }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
 /** Sesión / JWT inválido: mensaje i18n `webhookAuthError` (en polo, un diálogo con sus propios textos). */
@@ -102,13 +103,13 @@ export async function showAuthSessionError(): Promise<void> {
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({
+  Swal.fire({
     ...THEME,
     icon: 'error',
     iconColor: '#f87171',
     title: t('webhookAuthError'),
     text: t('webhookAuthError'),
-  });
+  }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
 /** Diálogo de confirmación para acciones destructivas (borrar conversación/historial). Devuelve `true` solo si el usuario confirma. */
@@ -165,5 +166,5 @@ export async function showMediaRejection(rejection: MediaRejection): Promise<voi
     return;
   }
   const { default: Swal } = await import('sweetalert2');
-  void Swal.fire({ ...THEME, icon: 'warning', title, text });
+  Swal.fire({ ...THEME, icon: 'warning', title, text }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }

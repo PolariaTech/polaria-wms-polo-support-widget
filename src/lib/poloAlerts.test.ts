@@ -4,7 +4,7 @@ import { mostrarDialogoInfo, obtenerEstadoAlertas, responderDialogo } from './po
 import { resolveBackendConfig, setBackendConfig } from './backendConfig';
 import { setLocale, t } from '../i18n';
 
-const { disparar } = vi.hoisted(() => ({ disparar: vi.fn() }));
+const { disparar } = vi.hoisted(() => ({ disparar: vi.fn(() => Promise.resolve()) }));
 vi.mock('sweetalert2', () => ({ default: { fire: disparar } }));
 
 const POLO = resolveBackendConfig({ backend: 'polo' }, undefined);
