@@ -60,6 +60,6 @@ El identificador de mensaje saliente que el widget genera para cada mensaje (`wa
 
 ## Términos que NO son lo que parecen
 
-**`USER_PHONE`** no es el número de teléfono de un usuario real — es un valor fijo (`573006188395`) compartido por *todos* los visitantes del widget web, porque no existe un canal de WhatsApp real detrás de una visita web. Ver `docs/SEGURIDAD.md` sobre el riesgo de identidad cruzada que esto implica en el backend de n8n.
+**`USER_PHONE`** no es el número de teléfono de un usuario real — es un valor fijo compartido por *todos* los visitantes del widget web, porque no existe un canal de WhatsApp real detrás de una visita web. Ver `docs/SEGURIDAD.md` sobre el riesgo de identidad cruzada que esto implica en el backend de n8n.
 
 **`isSending`** no es "hay una petición HTTP en curso" en un sentido genérico — es específicamente el estado que bloquea un *nuevo* envío mientras el flujo completo de `sendMessage` (que puede incluir subir una imagen a Cloudinary *y luego* llamar al webhook de n8n, secuencialmente) todavía no terminó.
