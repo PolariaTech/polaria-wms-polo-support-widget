@@ -72,7 +72,8 @@ async function imagenValida(file: File): Promise<boolean> {
     return false;
   }
   // `file.type` viene de la extensión; los magic bytes confirman el contenido real.
-  if (!sniffImageMimeType(await readFileSignature(file))) {
+  const firma = await readFileSignature(file).catch(() => null);
+  if (!firma || !sniffImageMimeType(firma)) {
     showImageContentMismatchError(file.name);
     return false;
   }
