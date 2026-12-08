@@ -79,7 +79,7 @@ describe('CONTROL n8n sin clase polo', () => {
 
     expect(host?.querySelector('img')).toBeNull();
     expect(host?.querySelector('svg')).not.toBeNull();
-    expect(titulo()).toBe('Mateo Support');
+    expect(titulo()).toBe('Polo Support');
     expect(host?.textContent).toContain('En línea · polaria.tech');
 
     act(() => {

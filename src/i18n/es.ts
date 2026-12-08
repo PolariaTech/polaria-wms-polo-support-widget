@@ -14,7 +14,7 @@ const es = {
   errorBoundaryReload: 'Recargar',
 
   // Header.tsx
-  headerTitle: '{{brand}} Support',
+  headerTitle: 'Polo Support',
   headerShowHistory: 'Mostrar historial',
   headerStatus: 'En línea · polaria.tech',
   headerStatusPolo: 'En línea',
@@ -77,12 +77,12 @@ const es = {
   tableEmpty: 'Sin datos',
 
   // MessagesArea.tsx
-  greeting: 'Hola, soy {{brand}}. ¿En qué te puedo ayudar hoy?',
-  greetingTitle: 'Hola, soy {{brand}}',
+  greeting: 'Hola, soy Polo. ¿En qué te puedo ayudar hoy?',
+  greetingTitle: 'Hola, soy Polo',
   greetingQuestion: '¿En qué te puedo ayudar hoy?',
 
   // TypingIndicator.tsx
-  typingSrText: '{{brand}} está escribiendo…',
+  typingSrText: 'Polo está escribiendo…',
 
   // useChat.ts
   imageSendFailed: 'No se pudo enviar la imagen.',

@@ -42,18 +42,18 @@ describe('marca según el backend', () => {
     expect(t('typingSrText')).toBe('Polo is typing…');
   });
 
-  it('CONTROL con n8n, en español, greeting y typingSrText usan Mateo', () => {
+  it('con n8n, en español, greeting y typingSrText usan Polo', () => {
     usarN8n();
     setLocale('es');
-    expect(t('greeting')).toBe('Hola, soy Mateo. ¿En qué te puedo ayudar hoy?');
-    expect(t('typingSrText')).toBe('Mateo está escribiendo…');
+    expect(t('greeting')).toBe('Hola, soy Polo. ¿En qué te puedo ayudar hoy?');
+    expect(t('typingSrText')).toBe('Polo está escribiendo…');
   });
 
-  it('[W-I18N-03] headerTitle es Polo Support con polo y Mateo Support con n8n', () => {
+  it('[W-I18N-03] headerTitle es Polo Support con polo y con n8n', () => {
     usarPolo();
     expect(t('headerTitle')).toBe('Polo Support');
     usarN8n();
-    expect(t('headerTitle')).toBe('Mateo Support');
+    expect(t('headerTitle')).toBe('Polo Support');
   });
 
   it('[W-I18N-04] el saludo que pinta MessagesArea dice Polo con polo', () => {

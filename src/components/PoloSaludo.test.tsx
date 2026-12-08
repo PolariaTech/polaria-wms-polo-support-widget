@@ -54,7 +54,7 @@ function hojaQueContiene(fragmento: string): Element | null {
 const MENSAJE_PERSONA: Message = { role: 'user', type: 'text', content: 'Hola', timestamp: 1 };
 const TITULO_POLO = 'Hola, soy Polo';
 const PREGUNTA = '¿En qué te puedo ayudar hoy?';
-const SALUDO_N8N = 'Hola, soy Mateo. ¿En qué te puedo ayudar hoy?';
+const SALUDO_N8N = 'Hola, soy Polo. ¿En qué te puedo ayudar hoy?';
 
 describe('saludo de Polo en dos líneas', () => {
   it('[W-RED-28] chat vacío con polo: «Hola, soy Polo» y la pregunta están en elementos distintos', () => {

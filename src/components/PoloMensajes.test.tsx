@@ -48,7 +48,7 @@ function hayCalma(): boolean {
 
 const SALUDO_POLO_TITULO = 'Hola, soy Polo';
 const SALUDO_POLO_PREGUNTA = '¿En qué te puedo ayudar hoy?';
-const SALUDO_N8N = 'Hola, soy Mateo. ¿En qué te puedo ayudar hoy?';
+const SALUDO_N8N = 'Hola, soy Polo. ¿En qué te puedo ayudar hoy?';
 const MENSAJE_PERSONA: Message = { role: 'user', type: 'text', content: 'Hola', timestamp: 1 };
 
 describe('saludo de Polo en el chat', () => {

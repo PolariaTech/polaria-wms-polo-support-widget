@@ -16,6 +16,7 @@ La versión de **producto** Polaria WMS (web + API + BD + este widget) es **2.7.
 - Si la subida falla o se cancela, el archivo y el texto escrito se conservan. Un archivo que no carga ofrece «Reintentar».
 
 ### Changed
+- El asistente se presenta como **Polo** también con el backend `n8n`: encabezado, saludo, «está escribiendo» y título de la página (D86 de la API de Polo). Los nombres internos (`initMateoWidget`, `window.MateoWidget`, `mateo-widget.js`) no cambian.
 - Sesión del host (y cierre del widget): **7 días**, alineado a Polaria WMS.
 
 ### Fixed

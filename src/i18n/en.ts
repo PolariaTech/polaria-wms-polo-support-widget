@@ -11,7 +11,7 @@ const en: Record<keyof typeof es, string> = {
   errorBoundaryMessage: 'Something went wrong with the support chat.',
   errorBoundaryReload: 'Reload',
 
-  headerTitle: '{{brand}} Support',
+  headerTitle: 'Polo Support',
   headerShowHistory: 'Show history',
   headerStatus: 'Online · polaria.tech',
   headerStatusPolo: 'Online',
@@ -65,11 +65,11 @@ const en: Record<keyof typeof es, string> = {
   tableRowCountOne: '1 row',
   tableEmpty: 'No data',
 
-  greeting: "Hi, I'm {{brand}}. How can I help you today?",
-  greetingTitle: "Hi, I'm {{brand}}",
+  greeting: "Hi, I'm Polo. How can I help you today?",
+  greetingTitle: "Hi, I'm Polo",
   greetingQuestion: 'How can I help you today?',
 
-  typingSrText: '{{brand}} is typing…',
+  typingSrText: 'Polo is typing…',
 
   imageSendFailed: 'The image could not be sent.',
   fileUploadFailed: "I couldn't upload the file. Please try again.",

@@ -16,7 +16,6 @@
  */
 import es from './es';
 import en from './en';
-import { getBackendConfig } from '../lib/backendConfig';
 
 const dictionaries = { es, en };
 
@@ -39,7 +38,6 @@ export function setLocale(next: Locale): void {
 /** Devuelve el texto traducido para `key`, interpolando `{{variable}}` con los valores de `vars`. */
 export function t(key: keyof typeof es, vars?: Record<string, string | number>): string {
   let text: string = dict[key];
-  text = text.replace('{{brand}}', getBackendConfig().backend === 'polo' ? 'Polo' : 'Mateo');
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {
       text = text.replace(`{{${name}}}`, String(value));
