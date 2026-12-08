@@ -26,7 +26,7 @@ Widget de chat de soporte para **Mateo**, el asistente de IA de Polaria. Embebib
 
 ## Prerrequisitos
 
-- **Node.js 20.x LTS o superior** (recomendado; el proyecto usa sintaxis ES2023) — [descargar](https://nodejs.org)
+- **Node.js 26.x**, la versión fijada en `.nvmrc` y en `engines` de `package.json` — [descargar](https://nodejs.org)
 - **npm** (incluido con Node.js) — no se ha probado con yarn/pnpm
 - Acceso a una **cuenta de Cloudinary** con un upload preset *unsigned* configurado (o usar el de desarrollo ya presente en `.env.development`)
 - El **webhook de n8n** de Mateo Support debe estar activo y accesible (ver `docs/INTEGRACIONES.md`) — sin él, el widget carga pero no puede enviar/recibir mensajes
@@ -60,7 +60,9 @@ Abre automáticamente en **http://localhost:5173**. Verás una página en blanco
 npm run test
 ```
 
-Corre la suite de Vitest una vez (módulos de `src/lib/`, hooks y componentes). Resultado esperado al 2026-12-07: `Test Files 74 passed (74)` / `Tests 466 passed (466)`. Con Node 25 o superior hay que correrla con `NODE_OPTIONS=--no-experimental-webstorage`: el `localStorage` experimental de Node rompe las pruebas de `storage`. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
+Corre la suite de Vitest una vez (módulos de `src/lib/`, hooks y componentes). Resultado esperado al 2026-12-08: `Test Files 80 passed (80)` / `Tests 473 passed (473)`. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
+
+El CI (`.github/workflows/ci.yml`) corre en cada push a `main` los checks `build` (incluye lint), `test`, `actionlint`, `secrets` y `dependency-audit`.
 
 Otros comandos útiles:
 

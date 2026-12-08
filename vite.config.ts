@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     test: {
       environment: 'happy-dom',
+      // El `localStorage` experimental de Node tapa el de happy-dom y rompe las pruebas de storage.
+      execArgv: ['--no-experimental-webstorage'],
     },
   };
 });
