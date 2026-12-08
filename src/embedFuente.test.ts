@@ -32,7 +32,7 @@ afterEach(() => {
 function montar(backend: 'polo' | 'n8n'): void {
   embed.initMateoWidget({
     container,
-    tokenFetcher: async () => ({ token: 'jwt-fuente', expiresIn: 300 }),
+    tokenFetcher: async () => ({ token: 'dummy-jwt-fuente', expiresIn: 300 }),
     backend,
     webhookUrl: backend === 'polo' ? POLO_URL : undefined,
   });

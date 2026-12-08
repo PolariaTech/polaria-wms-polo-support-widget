@@ -119,7 +119,7 @@ describe('sendToN8n', () => {
   });
 
   it('extrae el texto de reply/text además de output', async () => {
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ reply: 'segunda forma' })));
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
@@ -127,7 +127,7 @@ describe('sendToN8n', () => {
   });
 
   it('acepta la forma array típica de n8n: [{ output: "..." }]', async () => {
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(jsonResponse([{ output: 'hola desde array' }])),
@@ -138,7 +138,7 @@ describe('sendToN8n', () => {
   });
 
   it('convierte output tabular (array de objetos) a markdown de pipes', async () => {
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -159,7 +159,7 @@ describe('sendToN8n', () => {
   });
 
   it('devuelve un error legible (no el JSON crudo) si la forma de la respuesta es inesperada', async () => {
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ unexpected: true })));
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
@@ -167,7 +167,7 @@ describe('sendToN8n', () => {
   });
 
   it('devuelve un error de conexión si la respuesta HTTP no es ok', async () => {
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('boom', { status: 500 })));
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
@@ -266,7 +266,7 @@ describe('[W-CFG-07] sendToN8n con backend polo', () => {
         undefined,
       ),
     );
-    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    configureTokenFetcher(async () => ({ token: 'dummy-jwt-valid', expiresIn: 300 }));
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ output: 'hola' }));
     vi.stubGlobal('fetch', fetchMock);
 

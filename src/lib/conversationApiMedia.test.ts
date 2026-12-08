@@ -18,7 +18,7 @@ function prepararEntorno(): void {
     __resetTokenManagerForTests();
     resetEmbedRuntimeConfig();
     setEmbedRuntimeConfig({
-      conversationTokenFetcher: async () => ({ token: 'wms-bearer', expiresIn: 3600 }),
+      conversationTokenFetcher: async () => ({ token: 'dummy-wms-bearer', expiresIn: 3600 }),
     });
   });
 
