@@ -14,8 +14,10 @@ const es = {
   errorBoundaryReload: 'Recargar',
 
   // Header.tsx
+  headerTitle: '{{brand}} Support',
   headerShowHistory: 'Mostrar historial',
   headerStatus: 'En línea · polaria.tech',
+  headerStatusPolo: 'En línea',
   headerHistoryToggle: 'Historial de conversaciones',
   headerMinimize: 'Minimizar',
   headerMinimizeAria: 'Minimizar chat',
@@ -39,6 +41,7 @@ const es = {
   historyDeleteItemAria: 'Eliminar conversación "{{title}}"',
   historyClearAllButton: 'Borrar todo el historial',
   historyPrivacyNotice: 'Tus conversaciones se guardan solo en este navegador.',
+  historyPrivacyNoticeRemote: 'Tus conversaciones se guardan en tu cuenta de Polaria.',
 
   // HistorySidebar.tsx
   historySidebarHide: 'Ocultar historial',
@@ -74,13 +77,16 @@ const es = {
   tableEmpty: 'Sin datos',
 
   // MessagesArea.tsx
-  greeting: 'Hola, soy Mateo. ¿En qué te puedo ayudar hoy?',
+  greeting: 'Hola, soy {{brand}}. ¿En qué te puedo ayudar hoy?',
+  greetingTitle: 'Hola, soy {{brand}}',
+  greetingQuestion: '¿En qué te puedo ayudar hoy?',
 
   // TypingIndicator.tsx
-  typingSrText: 'Mateo está escribiendo…',
+  typingSrText: '{{brand}} está escribiendo…',
 
   // useChat.ts
   imageSendFailed: 'No se pudo enviar la imagen.',
+  fileUploadFailed: 'No pude subir el archivo. Inténtalo de nuevo.',
   imageProcessError: 'Error al procesar la imagen: {{message}}',
 
   // alerts.ts
@@ -94,6 +100,9 @@ const es = {
   alertQuotaTitle: 'No se pudo guardar el historial',
   alertQuotaText: 'El navegador alcanzó su límite de almacenamiento local. Tu conversación actual sigue funcionando, pero el historial podría no guardarse a partir de ahora.',
   alertCancel: 'Cancelar',
+  alertAuthSessionTitle: 'No pude verificar tu sesión',
+  alertAuthSessionText: 'Intenta de nuevo en unos segundos.',
+  alertDismiss: 'Cerrar aviso',
 
   // cloudinary.ts
   requestTimeout: 'La solicitud tardó demasiado y fue cancelada. Intenta de nuevo.',
@@ -106,6 +115,7 @@ const es = {
 
   // storage.ts
   storageImageTitle: 'Imagen',
+  storageVideoTitle: 'Video',
 
   // webhook.ts
   webhookConnectionError: 'Error al conectar con el servidor.',
@@ -125,6 +135,39 @@ const es = {
 
   // useChat.ts (chequeo de navigator.onLine)
   offlineError: 'Parece que no tienes conexión a internet. Revisa tu conexión e intenta de nuevo.',
+
+  // Polo: adjuntos, notas de voz y textos de archivos
+  poloWorking: 'Polo is working...',
+  attachFileAria: 'Adjuntar archivo',
+  dictationStart: 'Dictar mensaje',
+  dictationListening: 'Escuchando',
+  dictationDone: 'Listo',
+  dictationCancel: 'Cancelar dictado',
+  dictationNoMic: 'No encontré un micrófono.',
+  dictationNothing: 'No escuché nada. Inténtalo de nuevo.',
+  dictationFailed: 'No pude dictar. Inténtalo de nuevo o escribe tu mensaje.',
+  attachMenuImage: 'Imagen',
+  attachMenuVideo: 'Video',
+  fileUnavailable: 'Este archivo ya no está disponible.',
+  fileTooLargeTitle: 'Archivo demasiado grande',
+  fileTooLarge: '«{{fileName}}» pesa {{sizeMB}} MB. El máximo para este tipo es {{maxMB}} MB.',
+  fileTypeNotAllowedTitle: 'Formato no permitido',
+  fileTypeNotAllowed: 'No puedo recibir «{{fileName}}». Acepto imágenes y videos MP4 o MOV.',
+  fileTooLongTitle: 'Archivo demasiado largo',
+  fileTooLong: '«{{fileName}}» supera el máximo de 3 minutos.',
+  fileContentMismatchTitle: 'El archivo no se puede leer',
+  fileContentMismatch: '«{{fileName}}» parece estar dañado o renombrado.',
+  micPermissionDenied: 'No tengo permiso para usar el micrófono. Actívalo en tu navegador e inténtalo de nuevo.',
+  fileRetry: 'Reintentar',
+  fileLoadFailed: 'No pude cargar el archivo.',
+  uploadCancel: 'Cancelar',
+  confirmReplaceFileTitle: 'Reemplazar archivo adjunto',
+  confirmReplaceFileText: 'Ya tienes un archivo listo para enviar. Seleccionar otro descartará el actual.',
+  removeFileAria: 'Quitar archivo',
+  uploadProgressAria: 'Subiendo {{fileName}}',
+  fileLoading: 'Preparando tu archivo…',
+  filePreparing: 'Preparando tu archivo…',
+  sentVideoAria: 'Video enviado',
 } as const;
 
 export default es;

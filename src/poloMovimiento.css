@@ -1,0 +1,151 @@
+/* Movimiento de Polo (spec 014, maqueta efectos-tamano.html, efecto «Seda»): la ventana se encoge hasta ser el botón
+   flotante y vuelve a crecer. S = 450 ms con la curva cubic-bezier(.22, 1, .36, 1). Con n8n no se aplica nada: todo
+   cuelga de `.polo`, de `.polo-marco`, `.polo-como-boton`, `.polo-fondo` o `.polo-lateral`, que solo lleva Polo.
+   Sin @layer: gana a las utilidades de Tailwind. Importado desde index.css tras poloVentana.css. */
+
+/* Marco: se mueve de la esquina del botón flotante a la de la pantalla completa. */
+#chat-modal.polo-marco {
+  transition:
+    right 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ventana: cambia tamaño, radio y sombra. Gana a la transición de index.css (#modal-container) por especificidad. */
+#modal-container.polo {
+  transition:
+    width 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Como botón: radio y sombra del botón flotante; no recibe clics (lo recibe el botón real). */
+#modal-container.polo.polo-como-boton {
+  border-radius: 19px;
+  box-shadow: 0 12px 30px rgba(0, 229, 204, 0.28);
+  pointer-events: none;
+}
+
+.polo .polo-borde {
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#modal-container.polo.polo-como-boton .polo-borde {
+  opacity: 0;
+}
+
+/* Contenido: al cerrar se encoge hacia la esquina inferior derecha y se desvanece. */
+.polo .polo-contenido {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transform-origin: 100% 100%;
+  transition:
+    opacity 240ms ease 150ms,
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#modal-container.polo.polo-como-boton .polo-contenido {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 180ms ease,
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Isotipo del botón: capa decorativa en la esquina inferior derecha, visible solo como botón. */
+.polo .polo-isotipo-morfo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 60px;
+  height: 60px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+#modal-container.polo.polo-como-boton .polo-isotipo-morfo {
+  opacity: 1;
+  transition: opacity 220ms ease 180ms;
+}
+
+/* Historial lateral de pantalla completa: crece y se encoge en ancho; su hijo conserva 250 px. */
+.polo .polo-lateral {
+  flex: none;
+  width: 250px;
+  height: 100%;
+  overflow: hidden;
+  animation: polo-lateral-entra 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.polo .polo-lateral-saliendo {
+  animation: polo-lateral-sale 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes polo-lateral-entra {
+  from {
+    width: 0;
+  }
+  to {
+    width: 250px;
+  }
+}
+
+@keyframes polo-lateral-sale {
+  from {
+    width: 250px;
+  }
+  to {
+    width: 0;
+  }
+}
+
+/* Fondo oscuro de pantalla completa: se desvanece al entrar y al salir. Está fuera de .polo, por eso va sin prefijo. */
+.polo-fondo {
+  animation: polo-fondo-entra 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.polo-fondo-saliendo {
+  animation: polo-fondo-sale 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+
+@keyframes polo-fondo-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes polo-fondo-sale {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Movimiento reducido: ninguna transición ni animación de este archivo. Cada selector repite el de arriba. */
+@media (prefers-reduced-motion: reduce) {
+  #chat-modal.polo-marco,
+  #modal-container.polo,
+  .polo .polo-borde,
+  .polo .polo-contenido,
+  #modal-container.polo.polo-como-boton .polo-contenido,
+  .polo .polo-isotipo-morfo,
+  #modal-container.polo.polo-como-boton .polo-isotipo-morfo {
+    transition: none;
+  }
+
+  .polo .polo-lateral,
+  .polo .polo-lateral-saliendo,
+  .polo-fondo,
+  .polo-fondo-saliendo {
+    animation: none;
+  }
+}

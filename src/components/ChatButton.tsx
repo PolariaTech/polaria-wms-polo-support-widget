@@ -1,4 +1,6 @@
 import { t } from '../i18n';
+import { esPolo } from '../lib/backendConfig';
+import { PoloAvatar } from './PoloAvatar';
 import { SparkleIcon } from './SparkleIcon';
 
 interface ChatButtonProps {
@@ -7,6 +9,20 @@ interface ChatButtonProps {
 }
 
 export function ChatButton({ onClick, hasUnread }: ChatButtonProps) {
+  if (esPolo()) {
+    return (
+      <button
+        id="chat-button"
+        onClick={onClick}
+        className="polo polo-burbujaf fixed bottom-6 right-6 h-[60px] w-[60px] rounded-[18px] transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#00E5CC] focus:ring-offset-2 focus:ring-offset-transparent z-40 overflow-hidden p-0 cursor-pointer"
+        aria-label={t('chatButtonOpen')}
+      >
+        {hasUnread && <div className="absolute top-[2px] right-[2px] w-[12px] h-[12px] rounded-full bg-[#00E5CC] border-2 border-[#040e14] z-10" />}
+        <PoloAvatar tamano={60} />
+      </button>
+    );
+  }
+
   return (
     <button
       id="chat-button"

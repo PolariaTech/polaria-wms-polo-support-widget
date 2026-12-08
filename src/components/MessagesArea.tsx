@@ -1,20 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import type { Message } from '../types';
 import { MessageBubble } from './MessageBubble';
+import { PoloGreeting } from './PoloGreeting';
 import { TypingIndicator } from './TypingIndicator';
 import { t } from '../i18n';
+import { esPolo } from '../lib/backendConfig';
+import { useSeguirAlFinal } from '../hooks/useSeguirAlFinal';
 
 interface MessagesAreaProps {
   messages: Message[];
   isSending: boolean;
+  /** Mientras sube el archivo, la animación ya está en su chip: aquí no se pinta el indicador. */
+  isUploading?: boolean;
+  /** Con polo, a partir de 3 s de espera la tarjeta de Polo sustituye a los puntos (la decide ChatModal). */
+  esperaLarga?: boolean;
   onImageClick: (src: string) => void;
   onAskStep?: (prompt: string) => void;
 }
 
-// Constante de módulo (no un literal recreado en cada render): así `MessageBubble`
-// recibe siempre el mismo objeto `message` para el saludo y su `memo` puede
-// saltarse la reconciliación en vez de comparar un objeto "distinto" cada vez.
-const GREETING_MESSAGE: Message = { role: 'ai', type: 'text', content: t('greeting'), timestamp: 0 };
+/** Con Polo, título y pregunta van en líneas separadas (salto de línea; la burbuja lo pinta con pre-wrap). n8n conserva su frase única. */
+function buildGreeting(): Message {
+  const contenido = esPolo() ? `${t('greetingTitle')}\n${t('greetingQuestion')}` : t('greeting');
+  return { role: 'ai', type: 'text', content: contenido, timestamp: 0 };
+}
 
 /**
  * `#messages-container` (scrollable) y `#messages-column` (columna de
@@ -22,21 +30,32 @@ const GREETING_MESSAGE: Message = { role: 'ai', type: 'text', content: t('greeti
  * el modal puede ser tan ancho como quiera en pantalla completa mientras el
  * texto de los mensajes se mantiene a un ancho cómodo de lectura. El scroll
  * (`scrollTop`/`scrollHeight`) siempre actúa sobre el contenedor, nunca sobre
- * la columna.
+ * la columna. Es `relative` para que los textos `sr-only` de los mensajes
+ * queden dentro de su scroll y no alarguen el panel.
  */
-export function MessagesArea({ messages, isSending, onImageClick, onAskStep }: MessagesAreaProps) {
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
+export function MessagesArea({ messages, isSending, isUploading, esperaLarga, onImageClick, onAskStep }: MessagesAreaProps) {
+  const { scrollerRef, columnaRef, alDesplazar, irAlFinal } = useSeguirAlFinal(esPolo());
+  // Estado inicial perezoso: el saludo se construye una vez por montaje, así
+  // `MessageBubble` recibe siempre el mismo objeto `message` para el saludo y su
+  // `memo` puede saltarse la reconciliación en vez de comparar un objeto
+  // "distinto" en cada render.
+  const [greetingMessage] = useState(buildGreeting);
 
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    scroller.scrollTop = scroller.scrollHeight;
-  }, [messages, isSending]);
+    irAlFinal();
+  }, [messages, isSending, isUploading, esperaLarga, irAlFinal]);
+
+  const polo = esPolo();
+  const saludoPolo = polo && messages.length === 0;
+  // Con mensajes en polo, la columna ancla los mensajes abajo (polo-anclada-abajo, polo.css); sin ellos, el saludo queda centrado.
+  // Con el saludo de Polo solo, la columna ocupa el alto del chat, lo centra en vertical y puede encogerse (min-h-0).
+  // Cada clase va completa y separada por espacio: el escáner de Tailwind no genera una clase pegada a `${`.
+  const claseColumna = `flex flex-col gap-[12px] w-full max-w-[640px] mx-auto ${polo ? 'p-[14px]' : 'p-[16px]'} ${saludoPolo ? 'h-full min-h-0 justify-center' : ''} ${polo && messages.length > 0 ? 'polo-anclada-abajo' : ''}`;
 
   return (
-    <div id="messages-container" ref={scrollerRef} role="log" aria-live="polite" className="overflow-y-auto flex-1">
-      <div id="messages-column" className="flex flex-col gap-[12px] w-full max-w-[640px] mx-auto p-[16px]">
-        <MessageBubble message={GREETING_MESSAGE} />
+    <div id="messages-container" ref={scrollerRef} onScroll={alDesplazar} role="log" aria-live="polite" className="relative overflow-y-auto flex-1">
+      <div id="messages-column" ref={columnaRef} className={claseColumna}>
+        {saludoPolo ? <PoloGreeting /> : <MessageBubble message={greetingMessage} />}
         {messages.map((m, i) => (
           <MessageBubble
             key={`${m.timestamp}-${i}`}
@@ -46,7 +65,7 @@ export function MessagesArea({ messages, isSending, onImageClick, onAskStep }: M
             askDisabled={isSending}
           />
         ))}
-        {isSending && <TypingIndicator />}
+        {isSending && !isUploading && !esperaLarga && <TypingIndicator />}
       </div>
     </div>
   );

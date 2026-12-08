@@ -4,6 +4,8 @@
 
 Widget de chat de soporte para **Mateo**, el asistente de IA de Polaria. Embebible en **polaria-wms-web** (Shadow DOM) o usable standalone. Habla con n8n (mismo workflow del canal web), sube imágenes a Cloudinary y, en embed, persiste el historial en Supabase vía el API WMS (`widget_*`).
 
+> **Modo `polo` (apagado por defecto):** con `backend: 'polo'` el widget habla con la API de Polo, el asistente se llama «Polo», tiene diseño propio, sube imagen y video a S3 con firma y permite dictar el mensaje con el servicio de voz del navegador (no graba ni envía audio). Con `n8n` se comporta como siempre. Ver `PRODUCT.md`, `docs/EMBED-POLARIA.md` y `docs/INTEGRACIONES.md`.
+
 [![Build](https://img.shields.io/badge/build-manual-lightgrey)]() [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)]() [![i18n](https://img.shields.io/badge/i18n-es%20%7C%20en-blueviolet)]()
 
 > **Embed Polaria:** `npm run build:lib` → `dist/assets/mateo-widget.js`. Guía: [`docs/EMBED-POLARIA.md`](docs/EMBED-POLARIA.md). Seguridad / POL-71–73: [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
@@ -58,7 +60,7 @@ Abre automáticamente en **http://localhost:5173**. Verás una página en blanco
 npm run test
 ```
 
-Corre la suite de Vitest una vez (56 tests en 6 archivos, todos sobre módulos puros de `src/lib/`: `format`, `fileSignature`, `cloudinary`, `storage`, `authToken`, `webhook`). Resultado esperado: `Test Files 6 passed (6)` / `Tests 56 passed (56)` en menos de 2 segundos. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
+Corre la suite de Vitest una vez (módulos de `src/lib/`, hooks y componentes). Resultado esperado al 2026-12-07: `Test Files 73 passed (73)` / `Tests 464 passed (464)`. Con Node 25 o superior hay que correrla con `NODE_OPTIONS=--no-experimental-webstorage`: el `localStorage` experimental de Node rompe las pruebas de `storage`. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
 
 Otros comandos útiles:
 
@@ -90,6 +92,8 @@ El widget lee su configuración de `import.meta.env.VITE_*` (Vite carga `.env.de
 VITE_N8N_WEBHOOK_URL=https://polariatech.app.n8n.cloud/webhook/mateo-support
 VITE_CLOUDINARY_CLOUD_NAME=ujssaxx6
 VITE_CLOUDINARY_UPLOAD_PRESET=mateo_test_unsigned
+# Opcional: n8n (por defecto) o polo.
+VITE_BACKEND=
 ```
 
 Ninguna de estas es un secreto de build (no hay API keys ni credenciales aquí): la URL del webhook va embebida en el bundle de JS de cualquier app cliente y no hay forma de ocultarla del todo (mitigación = poder rotarla, no mantenerla en secreto), y el preset de Cloudinary es *unsigned* por diseño. Pero **cada llamada al webhook sí lleva autenticación** — el widget adjunta `Authorization: Bearer <jwt>` en cada request (`src/lib/authToken.ts`, POL-72); ver `docs/SEGURIDAD.md` para el estado real de si el lado de n8n ya lo hace cumplir. Estos valores **sí son específicos de ambiente**: no reutilices los de desarrollo en producción sin coordinarlo primero con el equipo de n8n.

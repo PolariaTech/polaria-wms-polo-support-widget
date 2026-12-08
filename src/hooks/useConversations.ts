@@ -17,6 +17,7 @@ import {
   saveConversations,
 } from '../lib/storage';
 import { showStorageQuotaError } from '../lib/alerts';
+import { captionForType, shouldSyncRemote } from '../lib/messageMedia';
 
 let quotaWarningShown = false;
 
@@ -177,8 +178,7 @@ export function useConversations(): UseConversationsResult {
 
       for (const msg of queue) {
         // No persistir Data URLs enormes en el backend
-        if (msg.type === 'image' && msg.content.startsWith('data:')) continue;
-        if (!msg.content?.trim() && !msg.caption?.trim()) continue;
+        if (!shouldSyncRemote(msg)) continue;
         await repo.appendMessage(remoteId, msg);
       }
     } catch (err) {
@@ -367,7 +367,7 @@ export function useConversations(): UseConversationsResult {
         content,
         timestamp,
         isError,
-        caption: type === 'image' ? titleOverride?.trim() || undefined : undefined,
+        caption: captionForType(type, titleOverride),
       });
     },
     [enqueueRemoteMessage, resolveLiveConvId],

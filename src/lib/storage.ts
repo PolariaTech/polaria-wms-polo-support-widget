@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { getEmbedRuntimeConfig } from './embedConfig';
 import { RemoteConversationRepository } from './conversationApi';
 import { coalesceImageCaptionMessages } from './imageCaption';
+import { captionForType, isMessageType, isPlaceholderTitle, titleForMediaType } from './messageMedia';
 
 export {
   coalesceImageCaptionMessages,
@@ -49,7 +50,7 @@ function isMessage(value: unknown): value is Message {
   const m = value as Record<string, unknown>;
   return (
     (m.role === 'user' || m.role === 'ai') &&
-    (m.type === 'text' || m.type === 'image') &&
+    isMessageType(m.type) &&
     typeof m.content === 'string' &&
     typeof m.timestamp === 'number' &&
     (m.isError === undefined || typeof m.isError === 'boolean') &&
@@ -231,7 +232,7 @@ export function titleFromUserMessage(
   if (override) return override.slice(0, CONVERSATION_TITLE_MAX_LEN);
   const trimmed = content.trim();
   if (!trimmed) return null;
-  if (type === 'image') return t('storageImageTitle');
+  if (type !== 'text') return titleForMediaType(type);
   return trimmed.slice(0, CONVERSATION_TITLE_MAX_LEN);
 }
 
@@ -272,8 +273,7 @@ export function addMessage(
   const conv = conversations[index];
   if (!conv) return conversations;
 
-  // Solo el primer mensaje real del usuario nombra la conversación.
-  // Si el título actual es el placeholder de imagen y llega un caption de texto, se mejora.
+  // Solo el primer mensaje real nombra la conversación; un texto mejora el marcador de imagen o video.
   const hasPriorUserMessage = conv.messages.some(
     (m) => m.role === 'user' && !m.isError && m.content.trim(),
   );
@@ -281,13 +281,13 @@ export function addMessage(
     role === 'user' &&
     !isError &&
     ((conv.title == null && !hasPriorUserMessage) ||
-      (conv.title === t('storageImageTitle') && type === 'text'));
+      (isPlaceholderTitle(conv.title) && type === 'text'));
 
   const nextTitle = canSetTitle
     ? titleFromUserMessage(type, content, titleOverride) ?? conv.title
     : conv.title;
 
-  const caption = type === 'image' ? titleOverride?.trim() || undefined : undefined;
+  const caption = captionForType(type, titleOverride);
 
   const updated: Conversation = {
     ...conv,

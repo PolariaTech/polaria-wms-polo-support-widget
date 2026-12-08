@@ -6,6 +6,9 @@
  */
 import { IMAGE_VALIDATION } from '../config';
 import { t } from '../i18n';
+import type { MediaRejection } from './selectedMedia';
+import { esPolo } from './backendConfig';
+import { mostrarAviso, mostrarDialogoInfo, pedirConfirmacion } from './poloAlerts';
 
 const THEME = {
   background: 'rgba(0, 229, 204, 0.08)',
@@ -25,12 +28,17 @@ const THEME = {
 
 /** Muestra el mismo mensaje que antes daba `alert()` cuando el tipo de archivo no es válido. */
 export async function showImageTypeError(fileType: string): Promise<void> {
+  const texto = t('alertImageTypeText', { fileType, allowedTypes: IMAGE_VALIDATION.ALLOWED_TYPES_DISPLAY });
+  if (esPolo()) {
+    mostrarAviso(texto);
+    return;
+  }
   const { default: Swal } = await import('sweetalert2');
   void Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageTypeTitle'),
-    text: t('alertImageTypeText', { fileType, allowedTypes: IMAGE_VALIDATION.ALLOWED_TYPES_DISPLAY }),
+    text: texto,
   });
 }
 
@@ -40,12 +48,17 @@ export async function showImageTypeError(fileType: string): Promise<void> {
  * imagen soportada — p. ej. un PDF renombrado a `.jpg`.
  */
 export async function showImageContentMismatchError(fileName: string): Promise<void> {
+  const texto = t('alertImageMismatchText', { fileName, allowedTypes: IMAGE_VALIDATION.ALLOWED_TYPES_DISPLAY });
+  if (esPolo()) {
+    mostrarAviso(texto);
+    return;
+  }
   const { default: Swal } = await import('sweetalert2');
   void Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageMismatchTitle'),
-    text: t('alertImageMismatchText', { fileName, allowedTypes: IMAGE_VALIDATION.ALLOWED_TYPES_DISPLAY }),
+    text: texto,
   });
 }
 
@@ -53,17 +66,26 @@ export async function showImageContentMismatchError(fileName: string): Promise<v
 export async function showImageTooLargeError(fileSizeBytes: number): Promise<void> {
   const sizeInMB = (fileSizeBytes / 1024 / 1024).toFixed(2);
   const maxSizeInMB = (IMAGE_VALIDATION.MAX_FILE_SIZE / 1024 / 1024).toFixed(1);
+  const texto = t('alertImageTooLargeText', { sizeMB: sizeInMB, maxMB: maxSizeInMB });
+  if (esPolo()) {
+    mostrarAviso(texto);
+    return;
+  }
   const { default: Swal } = await import('sweetalert2');
   void Swal.fire({
     ...THEME,
     icon: 'warning',
     title: t('alertImageTooLargeTitle'),
-    text: t('alertImageTooLargeText', { sizeMB: sizeInMB, maxMB: maxSizeInMB }),
+    text: texto,
   });
 }
 
 /** Se dispara la primera vez que falla el guardado del historial en localStorage (típicamente cuota excedida) — sin esto, el fallo solo queda en `console.warn` y el usuario cree que su historial se está guardando cuando no es así. */
 export async function showStorageQuotaError(): Promise<void> {
+  if (esPolo()) {
+    mostrarDialogoInfo(t('alertQuotaTitle'), t('alertQuotaText'));
+    return;
+  }
   const { default: Swal } = await import('sweetalert2');
   void Swal.fire({
     ...THEME,
@@ -73,8 +95,12 @@ export async function showStorageQuotaError(): Promise<void> {
   });
 }
 
-/** Sesión / JWT inválido: mensaje i18n `webhookAuthError`. */
+/** Sesión / JWT inválido: mensaje i18n `webhookAuthError` (en polo, un diálogo con sus propios textos). */
 export async function showAuthSessionError(): Promise<void> {
+  if (esPolo()) {
+    mostrarDialogoInfo(t('alertAuthSessionTitle'), t('alertAuthSessionText'));
+    return;
+  }
   const { default: Swal } = await import('sweetalert2');
   void Swal.fire({
     ...THEME,
@@ -87,6 +113,7 @@ export async function showAuthSessionError(): Promise<void> {
 
 /** Diálogo de confirmación para acciones destructivas (borrar conversación/historial). Devuelve `true` solo si el usuario confirma. */
 export async function confirmDestructiveAction(title: string, text: string, confirmButtonText: string): Promise<boolean> {
+  if (esPolo()) return pedirConfirmacion(title, text, confirmButtonText);
   const { default: Swal } = await import('sweetalert2');
   const result = await Swal.fire({
     ...THEME,
@@ -105,4 +132,38 @@ export async function confirmDestructiveAction(title: string, text: string, conf
     },
   });
   return result.isConfirmed;
+}
+
+const MIB = 1048576;
+
+function textoDeRechazo(rechazo: MediaRejection): { title: string; text: string } {
+  const { fileName } = rechazo;
+  switch (rechazo.reason) {
+    case 'type':
+      return { title: t('fileTypeNotAllowedTitle'), text: t('fileTypeNotAllowed', { fileName }) };
+    case 'mismatch':
+      return { title: t('fileContentMismatchTitle'), text: t('fileContentMismatch', { fileName }) };
+    case 'too-large':
+      return {
+        title: t('fileTooLargeTitle'),
+        text: t('fileTooLarge', {
+          fileName,
+          sizeMB: (rechazo.sizeBytes / MIB).toFixed(1),
+          maxMB: (rechazo.maxBytes ?? 0) / MIB,
+        }),
+      };
+    case 'too-long':
+      return { title: t('fileTooLongTitle'), text: t('fileTooLong', { fileName }) };
+  }
+}
+
+/** Motivo de rechazo de un archivo elegido: mensaje i18n según el motivo. */
+export async function showMediaRejection(rejection: MediaRejection): Promise<void> {
+  const { title, text } = textoDeRechazo(rejection);
+  if (esPolo()) {
+    mostrarAviso(text);
+    return;
+  }
+  const { default: Swal } = await import('sweetalert2');
+  void Swal.fire({ ...THEME, icon: 'warning', title, text });
 }

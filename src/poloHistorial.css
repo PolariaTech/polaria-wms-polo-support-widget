@@ -1,0 +1,199 @@
+/* Historial de conversaciones en polo (maqueta rediseno-polo.html). n8n no usa estas clases. */
+
+.polo .polo-historial-columna {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 250px;
+  height: 100%;
+  border-right: 1px solid rgba(0, 229, 204, 0.1);
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.polo .polo-historial-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Encabezado de la columna en pantalla completa: relleno 11 px 12 px y línea inferior tenue. */
+.polo .polo-historial-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(248, 248, 246, 0.09);
+}
+
+.polo .polo-historial-lista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 10px 10px;
+  overflow-y: auto;
+}
+
+.polo .polo-historial-nueva {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 10px 5px;
+  padding: 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(0, 229, 204, 0.32);
+  background: rgba(0, 229, 204, 0.08);
+  color: #00e5cc;
+  font: 500 12.5px Geist, sans-serif;
+  cursor: pointer;
+}
+
+.polo .polo-historial-nueva svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.polo .polo-historial-nueva:hover,
+.polo .polo-historial-nueva:focus-visible {
+  background: rgba(0, 229, 204, 0.15);
+  outline: none;
+}
+
+.polo .polo-historial-vacio {
+  padding: 16px 10px;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(248, 248, 246, 0.35);
+}
+
+.polo .polo-historial-conv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 8px 9px 11px;
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+.polo .polo-historial-conv:hover,
+.polo .polo-historial-conv:focus-within,
+.polo .polo-historial-activa {
+  background: rgba(248, 248, 246, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.polo .polo-historial-seleccion {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.polo .polo-historial-titulo {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f8f8f6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polo .polo-historial-fecha {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: rgba(248, 248, 246, 0.55);
+}
+
+.polo .polo-historial-quitar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: rgba(248, 248, 246, 0.35);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.polo .polo-historial-conv:hover .polo-historial-quitar,
+.polo .polo-historial-conv:focus-within .polo-historial-quitar,
+.polo .polo-historial-quitar:hover,
+.polo .polo-historial-quitar:focus-visible {
+  opacity: 1;
+}
+
+.polo .polo-historial-quitar:hover,
+.polo .polo-historial-quitar:focus-visible {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.polo .polo-historial-quitar svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Sin cursor (pantalla táctil), el botón de eliminar se ve siempre. */
+@media (hover: none) {
+  .polo .polo-historial-quitar {
+    opacity: 1;
+  }
+}
+
+.polo .polo-historial-todo {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 8px 10px 0;
+  border: 0;
+  background: none;
+  color: rgba(248, 248, 246, 0.55);
+  font: 400 11.5px Geist, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.polo .polo-historial-todo:hover,
+.polo .polo-historial-todo:focus-visible {
+  color: #f87171;
+}
+
+.polo .polo-historial-aviso {
+  flex-shrink: 0;
+  margin: 7px 10px 10px;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(248, 248, 246, 0.47);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .polo .polo-historial-nueva,
+  .polo .polo-historial-conv,
+  .polo .polo-historial-quitar,
+  .polo .polo-historial-todo {
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+  }
+}

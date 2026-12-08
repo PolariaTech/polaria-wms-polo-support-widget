@@ -1,0 +1,141 @@
+/* Polo: campo de escritura, botón «+» y botón de enviar (spec 014, maqueta
+   rediseno-polo.html). Como polo.css, todo cuelga de `.polo`: con n8n no se
+   aplica nada. Va importado desde index.css. */
+
+/* Campo: el contenedor .campo de la maqueta. Con texto de varias líneas, los botones quedan abajo. */
+.polo .polo-campo {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid rgba(248, 248, 246, 0.09);
+  border-radius: 18px;
+  background: rgba(248, 248, 246, 0.05);
+}
+
+/* Texto: una línea mide 34px (line-height 19px con 7.5px arriba y abajo) para quedar centrado junto a los botones. */
+.polo .polo-campo-texto {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  max-height: 120px;
+  margin: 0;
+  padding: 7.5px 0 7.5px 4px;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: #f8f8f6;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.polo .polo-campo-texto::placeholder {
+  color: rgba(248, 248, 246, 0.47);
+}
+
+.polo .polo-campo-texto:disabled {
+  opacity: 0.5;
+}
+
+/* Botón «+» del campo: con vidrio al pasar el cursor, con foco y al abrir; el signo solo gira (a ×) con el menú abierto, 45°. */
+.polo .polo-mas {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: none;
+  color: rgba(248, 248, 246, 0.58);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.polo .polo-mas svg {
+  width: 18px;
+  height: 18px;
+}
+
+.polo .polo-mas:hover,
+.polo .polo-mas:focus-visible,
+.polo .polo-mas[aria-expanded='true'] {
+  color: #f8f8f6;
+  background: rgba(248, 248, 246, 0.07);
+  border-color: rgba(248, 248, 246, 0.13);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.polo .polo-mas:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-mas:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.polo .polo-mas-signo {
+  display: inline-block;
+  transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.polo .polo-mas[aria-expanded='true'] .polo-mas-signo {
+  transform: rotate(45deg);
+}
+
+/* Enviar: fondo sólido de aurora con la flecha oscura. Solo se oscurece al pasar el cursor, y más al presionar. */
+.polo .polo-enviar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: #00e5cc;
+  color: #020609;
+  cursor: pointer;
+}
+
+.polo .polo-enviar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.polo .polo-enviar:hover,
+.polo .polo-enviar:focus-visible {
+  background: #00c4ae;
+}
+
+.polo .polo-enviar:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-enviar:active {
+  background: #00a591;
+}
+
+/* Deshabilitado (también mientras envía): sin cambio de fondo al pasar el cursor. */
+.polo .polo-enviar:disabled {
+  background: #00e5cc;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-mas,
+  .polo .polo-mas-signo {
+    animation: none;
+    transition: none;
+  }
+}

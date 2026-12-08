@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { elementoConFoco } from '../lib/foco';
 
 /**
  * Al montar, recuerda qué elemento tenía el foco; al desmontar, se lo
@@ -9,7 +10,7 @@ import { useEffect } from 'react';
  */
 export function useFocusRestore(): void {
   useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = elementoConFoco();
     return () => {
       previouslyFocused?.focus();
     };

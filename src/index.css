@@ -1,4 +1,12 @@
 @import 'tailwindcss';
+@import './polo.css';
+@import './poloCampo.css';
+@import './poloDictado.css';
+@import './poloTarjeta.css';
+@import './poloAlertas.css';
+@import './poloHistorial.css';
+@import './poloVentana.css';
+@import './poloMovimiento.css';
 
 /* Estilos propios del widget de chat (fuera de las utilidades de Tailwind),
    portados 1:1 de Widget/css/styles.css. */
@@ -80,8 +88,8 @@
 }
 
 /* Animación de apertura/cierre del modal y del cambio de tamaño en
-   fullscreen (ver App.tsx: HIDE_ANIMATION_MS debe seguir coincidiendo con
-   la duración de opacity/transform de abajo). */
+   fullscreen (ver src/lib/movimiento.ts: MS_OCULTAR_N8N debe seguir coincidiendo
+   con la duración de opacity/transform de abajo). */
 #modal-container {
   transition:
     width 0.25s ease,

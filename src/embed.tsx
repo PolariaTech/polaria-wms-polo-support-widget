@@ -20,6 +20,8 @@ import {
   type TokenFetcher,
 } from './lib/authToken';
 import { setEmbedRuntimeConfig, resetEmbedRuntimeConfig } from './lib/embedConfig';
+import { esPolo, resetBackendConfig, resolveBackendConfig, setBackendConfig } from './lib/backendConfig';
+import { registrarFuentePolo } from './lib/fuentePolo';
 import { closeChatFromHost } from './lib/widgetHostBridge';
 import { setLocale, type Locale } from './i18n';
 
@@ -54,6 +56,12 @@ export interface InitMateoWidgetOptions {
    * Si se omite, se reutiliza el JWT del widget (solo válido si el API lo acepta).
    */
   conversationTokenFetcher?: TokenFetcher;
+  /** Backend del chat: `n8n` (por defecto) o `polo`. Si se omite, rige `VITE_BACKEND`. */
+  backend?: 'n8n' | 'polo';
+  /** URL del webhook que procesa los mensajes. Si se omite, rige la URL de n8n del ambiente. */
+  webhookUrl?: string;
+  /** Alias de `webhookUrl` que ya declara el host del WMS (n8nWebhookUrl). */
+  n8nWebhookUrl?: string;
 }
 
 export interface MateoWidgetHandle {
@@ -114,6 +122,17 @@ export function initMateoWidget(options: InitMateoWidgetOptions): MateoWidgetHan
     setLocale(options.locale);
   }
 
+  setBackendConfig(
+    resolveBackendConfig(
+      { backend: options.backend, webhookUrl: options.webhookUrl, n8nWebhookUrl: options.n8nWebhookUrl },
+      import.meta.env.VITE_BACKEND,
+    ),
+  );
+
+  if (esPolo()) {
+    registrarFuentePolo();
+  }
+
   setEmbedRuntimeConfig({
     conversationApiBase: options.conversationApiBase ?? null,
     conversationTokenFetcher: options.conversationTokenFetcher ?? null,
@@ -160,6 +179,7 @@ export function mount(
 export function unmountMateoWidget(_container?: HTMLElement): void {
   closeChatFromHost();
   resetTokenManager();
+  resetBackendConfig();
   if (!active) return;
   active.unsubscribeAuth?.();
   active.root.unmount();

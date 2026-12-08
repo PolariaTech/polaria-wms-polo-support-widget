@@ -11,8 +11,10 @@ const en: Record<keyof typeof es, string> = {
   errorBoundaryMessage: 'Something went wrong with the support chat.',
   errorBoundaryReload: 'Reload',
 
+  headerTitle: '{{brand}} Support',
   headerShowHistory: 'Show history',
   headerStatus: 'Online · polaria.tech',
+  headerStatusPolo: 'Online',
   headerHistoryToggle: 'Conversation history',
   headerMinimize: 'Minimize',
   headerMinimizeAria: 'Minimize chat',
@@ -34,6 +36,7 @@ const en: Record<keyof typeof es, string> = {
   historyDeleteItemAria: 'Delete conversation "{{title}}"',
   historyClearAllButton: 'Clear all history',
   historyPrivacyNotice: 'Your conversations are only saved in this browser.',
+  historyPrivacyNoticeRemote: 'Your conversations are saved to your Polaria account.',
 
   historySidebarHide: 'Hide history',
   historySidebarTitle: 'History',
@@ -62,11 +65,14 @@ const en: Record<keyof typeof es, string> = {
   tableRowCountOne: '1 row',
   tableEmpty: 'No data',
 
-  greeting: "Hi, I'm Mateo. How can I help you today?",
+  greeting: "Hi, I'm {{brand}}. How can I help you today?",
+  greetingTitle: "Hi, I'm {{brand}}",
+  greetingQuestion: 'How can I help you today?',
 
-  typingSrText: 'Mateo is typing…',
+  typingSrText: '{{brand}} is typing…',
 
   imageSendFailed: 'The image could not be sent.',
+  fileUploadFailed: "I couldn't upload the file. Please try again.",
   imageProcessError: 'Error processing the image: {{message}}',
 
   alertGotIt: 'Got it',
@@ -79,6 +85,9 @@ const en: Record<keyof typeof es, string> = {
   alertQuotaTitle: 'History could not be saved',
   alertQuotaText: 'The browser reached its local storage limit. Your current conversation still works, but history may stop saving from now on.',
   alertCancel: 'Cancel',
+  alertAuthSessionTitle: "I couldn't verify your session",
+  alertAuthSessionText: 'Try again in a few seconds.',
+  alertDismiss: 'Dismiss notice',
 
   requestTimeout: 'The request took too long and was cancelled. Please try again.',
   cloudinaryTypeNotAllowed: 'Image format not allowed. Accepted: {{allowedTypes}}. Received: {{mimeType}}',
@@ -89,6 +98,7 @@ const en: Record<keyof typeof es, string> = {
   cloudinaryUploadFailed: 'Could not upload the image to Cloudinary: {{message}}',
 
   storageImageTitle: 'Image',
+  storageVideoTitle: 'Video',
 
   webhookConnectionError: 'Error connecting to the server.',
   webhookUnexpectedReply: 'I received a reply in an unexpected format.',
@@ -103,6 +113,38 @@ const en: Record<keyof typeof es, string> = {
   errorReplyLabel: 'Could not get a reply',
 
   offlineError: "It looks like you're offline. Check your connection and try again.",
+
+  poloWorking: 'Polo is working...',
+  attachFileAria: 'Attach file',
+  dictationStart: 'Dictate message',
+  dictationListening: 'Listening',
+  dictationDone: 'Done',
+  dictationCancel: 'Cancel dictation',
+  dictationNoMic: "I couldn't find a microphone.",
+  dictationNothing: "I didn't hear anything. Try again.",
+  dictationFailed: "I couldn't transcribe. Try again or type your message.",
+  attachMenuImage: 'Image',
+  attachMenuVideo: 'Video',
+  fileUnavailable: 'This file is no longer available.',
+  fileTooLargeTitle: 'File too large',
+  fileTooLarge: '"{{fileName}}" is {{sizeMB}} MB. The maximum for this type is {{maxMB}} MB.',
+  fileTypeNotAllowedTitle: 'Format not allowed',
+  fileTypeNotAllowed: 'I can\'t accept "{{fileName}}". I take images and MP4 or MOV videos.',
+  fileTooLongTitle: 'File too long',
+  fileTooLong: '"{{fileName}}" exceeds the 3-minute maximum.',
+  fileContentMismatchTitle: 'The file cannot be read',
+  fileContentMismatch: '"{{fileName}}" seems to be damaged or renamed.',
+  micPermissionDenied: 'I don\'t have permission to use the microphone. Enable it in your browser and try again.',
+  fileRetry: 'Retry',
+  fileLoadFailed: 'I couldn\'t load the file.',
+  uploadCancel: 'Cancel',
+  confirmReplaceFileTitle: 'Replace attached file',
+  confirmReplaceFileText: 'You already have a file ready to send. Selecting another one will discard the current one.',
+  removeFileAria: 'Remove file',
+  uploadProgressAria: 'Uploading {{fileName}}',
+  fileLoading: 'Preparing your file…',
+  filePreparing: 'Getting your file ready…',
+  sentVideoAria: 'Sent video',
 };
 
 export default en;

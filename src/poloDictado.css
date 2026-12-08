@@ -1,0 +1,211 @@
+/* Polo: dictado, micrófono del campo y aviso de error (spec 014, maqueta
+   rediseno-polo.html). Como polo.css, todo cuelga de `.polo`: con n8n no se
+   aplica nada. Va importado desde index.css. */
+
+/* Micrófono: el vidrio del «+» al pasar el cursor o con foco; ni tamaño ni color cambian. */
+.polo .polo-micro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: rgba(248, 248, 246, 0.58);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.polo .polo-micro svg {
+  width: 18px;
+  height: 18px;
+}
+
+.polo .polo-micro:hover,
+.polo .polo-micro:focus-visible {
+  background: rgba(248, 248, 246, 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 248, 246, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.polo .polo-micro:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-micro:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Panel de la escucha: borde de aurora animado, sin Polo. */
+.polo .polo-escucha {
+  margin: 0;
+}
+
+.polo .polo-escucha-caja {
+  position: relative;
+  border-radius: 20px;
+  padding: 1px;
+  background: linear-gradient(100deg, #00e5cc, #00d2fa, rgba(0, 85, 200, 0.5), #00e5cc);
+  background-size: 260% 100%;
+  animation: polo-corre 4s linear infinite;
+  box-shadow: 0 0 34px rgba(0, 229, 204, 0.22);
+}
+
+.polo .polo-escucha-dentro {
+  background: #06131a;
+  border-radius: 19px;
+  padding: 20px 14px 9px;
+}
+
+/* Texto dictado: sigue al final, sin barra de desplazamiento; arriba se desvanece si hay contenido. */
+.polo .polo-dictado-texto {
+  min-height: 66px;
+  max-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #f8f8f6;
+}
+
+.polo .polo-dictado-texto::-webkit-scrollbar {
+  display: none;
+}
+
+.polo .polo-sobra {
+  -webkit-mask-image: linear-gradient(transparent, #000 34px);
+  mask-image: linear-gradient(transparent, #000 34px);
+}
+
+.polo .polo-prov {
+  color: rgba(248, 248, 246, 0.47);
+}
+
+.polo .polo-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #00e5cc;
+  animation: polo-parpadea 1s steps(1) infinite;
+}
+
+.polo .polo-pie-dictado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.polo .polo-cancelar-dictado {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: rgba(248, 248, 246, 0.58);
+  cursor: pointer;
+}
+
+.polo .polo-cancelar-dictado svg {
+  width: 18px;
+  height: 18px;
+}
+
+.polo .polo-cancelar-dictado:focus-visible,
+.polo .polo-listo:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-ondas {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.polo .polo-ondas i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 3px;
+  background: #00e5cc;
+  opacity: 0.75;
+  transform: scaleY(0.18);
+  animation: polo-onda 1.1s ease-in-out infinite;
+}
+
+.polo .polo-listo {
+  flex: none;
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #00e5cc;
+  color: #020609;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Aviso de error: tarjeta con Polo con duda mirando al texto. */
+.polo .polo-aviso {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 8px;
+  padding: 11px 13px;
+  border: 1px solid rgba(248, 248, 246, 0.09);
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.05);
+  color: #f8f8f6;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.polo .polo-aviso-ilustracion {
+  flex: none;
+  width: 46px;
+  height: auto;
+}
+
+@keyframes polo-corre {
+  to {
+    background-position: 260% 0;
+  }
+}
+
+@keyframes polo-parpadea {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes polo-onda {
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-escucha-caja,
+  .polo .polo-cursor,
+  .polo .polo-ondas i {
+    animation: none;
+  }
+}

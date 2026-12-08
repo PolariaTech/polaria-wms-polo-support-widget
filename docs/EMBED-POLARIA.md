@@ -37,6 +37,12 @@ En el host: `NEXT_PUBLIC_MATEO_WIDGET_SCRIPT_URL=/assets/mateo-widget.js` (reini
    - `conversationApiBase`: `'/api/mateo/conversaciones'`
    - `conversationTokenFetcher`: Bearer de **sesión WMS** (distinto del JWT widget)
 
+### Backend de Polo (opcional, spec 014)
+
+`initMateoWidget({ backend?: 'n8n' | 'polo', webhookUrl?: string })`. El host del WMS ya declara `n8nWebhookUrl` en `MateoWidgetMountOptions` y el widget lo acepta como alias de `webhookUrl` (gana `webhookUrl` si vienen las dos). Orden: opción del host → `VITE_BACKEND` / `VITE_N8N_WEBHOOK_URL` → n8n. Sin nada, el widget se comporta como siempre. Con `polo`, el origen de `webhookUrl` es también el de `/archivos/firma` y `/archivos/lectura`, y el `tokenFetcher` debe devolver el JWT que acepta la API de Polo. Un valor de `backend` desconocido vale `n8n`; una URL que no sea `https:` (o `http:` en `localhost`) se ignora con un aviso.
+
+**Permisos del host para `polo`.** El dictado necesita que la `Permissions-Policy` de la página permita el micrófono al propio origen (`microphone=(self)`; `polaria-wms-web` lo cambia en POL-496). Si el host fija una CSP, además debe permitir `img-src data: blob:` y el origen de S3, `media-src blob:` y el origen de S3, y `connect-src` hacia la API y S3. Las ilustraciones van incrustadas como `data:`.
+
 ### Alias de ids (importante)
 
 Al crear una conversación remota, el id local `conv_*` se remapea a **UUID**.  
@@ -64,7 +70,7 @@ await api.mount(containerEl, {
 
 ## Shadow DOM
 
-React dentro de shadow root + Tailwind inline (ADR-0001). SweetAlert2 en `document.body`.
+React dentro de shadow root + Tailwind inline (ADR-0001). Con `n8n`, SweetAlert2 en `document.body`; con `polo`, los avisos van dentro del shadow root.
 
 ## localStorage
 

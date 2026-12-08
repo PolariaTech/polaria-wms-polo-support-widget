@@ -14,15 +14,17 @@
  * Imagen: `image_url` = secure_url Cloudinary; `message_text` = pie (si hay);
  * `image_caption` se mantiene por compatibilidad con n8n (POL-245).
  */
-import { N8N_WEBHOOK_URL } from '../config';
 import { fetchWithTimeout } from './http';
+import { getBackendConfig } from './backendConfig';
 import { t } from '../i18n';
 import { forceRefresh, getValidToken } from './authToken';
 import { speakerClaimsFromToken } from './jwtPayload';
+import { sha256Hex } from './bodyHash';
+import type { MessageType } from '../types';
 
 export interface OutgoingMessage {
   message_text: string;
-  message_type: 'text' | 'image';
+  message_type: MessageType;
   /** Pie de la imagen; solo en `message_type: "image"` cuando el usuario escribió texto. */
   image_caption?: string;
   /** Id del hilo activo; n8n lo usa como session key de memoria. */
@@ -42,6 +44,10 @@ export interface OutgoingMessage {
    * Mismo valor; solo en `message_type: "image"`.
    */
   message_url?: string;
+  /** Clave del archivo en S3; solo con polo. */
+  media_key?: string;
+  /** Pie del archivo de media; solo con polo. */
+  media_caption?: string;
   /** Rol WMS del usuario logueado (mismo valor que claim JWT `idRol` / `rol`). */
   id_rol?: string;
   rol?: string;
@@ -222,12 +228,16 @@ function extractReplyText(parsed: unknown): N8nReply {
   return { text: t('webhookUnexpectedReply'), isError: true };
 }
 
-function postMessage(message: OutgoingMessage, bearerToken: string): Promise<Response> {
-  return fetchWithTimeout(N8N_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearerToken}` },
-    body: JSON.stringify(message),
-  });
+async function postMessage(message: OutgoingMessage, bearerToken: string): Promise<Response> {
+  const body = JSON.stringify(message);
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${bearerToken}`,
+  };
+  if (getBackendConfig().backend === 'polo') {
+    headers['x-amz-content-sha256'] = await sha256Hex(body);
+  }
+  return fetchWithTimeout(getBackendConfig().webhookUrl, { method: 'POST', headers, body });
 }
 
 /**
@@ -268,7 +278,7 @@ export async function sendToN8n(message: OutgoingMessage): Promise<N8nReply> {
 
     if (!res.ok) {
       console.warn(
-        `[Mateo webhook] n8n respondió HTTP ${res.status} en ${N8N_WEBHOOK_URL}`,
+        `[Mateo webhook] n8n respondió HTTP ${res.status} en ${getBackendConfig().webhookUrl}`,
       );
       return { text: t('webhookConnectionError'), isError: true };
     }

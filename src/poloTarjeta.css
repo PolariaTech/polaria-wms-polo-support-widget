@@ -1,0 +1,130 @@
+/* Tarjeta de Polo en subida y espera (solo polo). ChatModal la coloca fuera del scroll de los mensajes. */
+
+.polo .polo-tarjeta {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 128px;
+  box-sizing: border-box;
+  padding: 6px 9px 8px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(248, 248, 246, 0.07);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(248, 248, 246, 0.13);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: polo-tarjeta-entra 0.22s ease-out;
+}
+
+.polo .polo-tarjeta-escena {
+  display: block;
+  width: 84px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.polo .polo-tarjeta-titulo {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #f8f8f6;
+}
+
+.polo .polo-tarjeta-archivo {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  margin: 2px 0 4px;
+  font-size: 9.5px;
+  color: rgba(248, 248, 246, 0.6);
+}
+
+.polo .polo-tarjeta-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polo .polo-tarjeta-porcentaje {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.polo .polo-tarjeta-fila {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.polo .polo-tarjeta-barra {
+  flex: 1;
+  height: 3px;
+  border-radius: 4px;
+  background: rgba(248, 248, 246, 0.1);
+  overflow: hidden;
+}
+
+.polo .polo-tarjeta-barra-relleno {
+  height: 100%;
+  background: linear-gradient(90deg, #0055c8, #00e5cc);
+  transition: width 0.2s;
+}
+
+/* Cancelar es una × de 18 px, sin texto visible (el nombre accesible va en aria-label). */
+.polo .polo-tarjeta-cancelar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgba(248, 248, 246, 0.58);
+  cursor: pointer;
+}
+
+.polo .polo-tarjeta-cancelar svg {
+  width: 11px;
+  height: 11px;
+}
+
+.polo .polo-tarjeta-cancelar:hover {
+  background: rgba(248, 248, 246, 0.08);
+}
+
+.polo .polo-tarjeta-cancelar:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+/* Con la tarjeta visible, la lista se desvanece al pasar por debajo de ella; el degradado no bloquea clics ni scroll. */
+.polo .polo-con-tarjeta > #messages-container {
+  -webkit-mask-image: linear-gradient(transparent 30%, #000 52%);
+  mask-image: linear-gradient(transparent 30%, #000 52%);
+}
+
+@keyframes polo-tarjeta-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-tarjeta {
+    animation: none;
+  }
+
+  .polo .polo-tarjeta-barra-relleno {
+    transition: none;
+  }
+}

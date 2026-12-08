@@ -1,0 +1,7 @@
+{
+  "texto": { "message_text": "hola", "message_type": "text", "conversation_id": "c1", "message_id": "m1" },
+  "imagen_n8n": { "message_text": "mira", "message_type": "image", "image_caption": "mira", "conversation_id": "c1", "message_id": "m2", "image_url": "https://res.cloudinary.com/demo/image/upload/v1/a.jpg", "message_url": "https://res.cloudinary.com/demo/image/upload/v1/a.jpg" },
+  "imagen_polo": { "message_text": "mira", "message_type": "image", "conversation_id": "c1", "message_id": "m3", "media_key": "media/u1/c1/0b9f5a32-8c1e-4a4e-9a38-5b5d2a6f1c01.png", "media_caption": "mira" },
+  "video_polo": { "message_text": "", "message_type": "video", "conversation_id": "c1", "message_id": "m4", "media_key": "media/u1/c1/6a3d0c3e-1f1e-4d3b-8f0a-0f6a5d9b7e02.mp4" },
+  "audio_polo": { "message_text": "nota de voz", "message_type": "audio", "conversation_id": "c1", "message_id": "m5", "media_key": "media/u1/c1/f2c4a7d1-3b8e-4c5a-9d6e-1a2b3c4d5e03.webm", "media_caption": "nota de voz" }
+}

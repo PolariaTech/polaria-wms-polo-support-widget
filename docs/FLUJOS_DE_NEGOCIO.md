@@ -68,6 +68,48 @@
 - Adjuntar un archivo con extensión `.jpg` pero contenido que no es realmente una imagen (ej. un PDF renombrado): se rechaza por la verificación de magic bytes, con un mensaje distinto al de "tipo no permitido".
 - Adjuntar una imagen que pesa más de 5MB: se rechaza **antes** de leerla (no llega a generarse el Data URL), con el tamaño exacto mostrado en el error.
 
+## Flujo 2b — Enviar imagen o video, o dictar, con Polo (`backend: 'polo'`)
+
+**Objetivo:** la persona adjunta un archivo o dicta su mensaje → Polo lo recibe y responde.
+
+**Actores:** Persona, almacenamiento S3, API de Polo. En embed también el API WMS (historial remoto).
+
+**Precondiciones:** el widget se inició con `backend: 'polo'`, sin envío en curso.
+
+| # | Actor | Acción | Estado del sistema |
+|---|---|---|---|
+| 1 | Persona | Pulsa «+» y elige Imagen o Video, o pega una imagen | El menú se maneja con teclado y cada opción filtra el selector a su tipo (JPEG, PNG, WebP; MP4, MOV) |
+| 2 | Sistema | Valida el tipo por la firma de bytes, el peso (imagen 5 MiB, video 300 MiB) y la duración del video (185 s) | Si algo falla, un aviso sobre el campo explica la causa y no se selecciona nada |
+| 3 | Persona | Escribe un pie opcional y envía | Si ya había un archivo elegido, antes pide confirmar el reemplazo dentro del chat |
+| 4 | Sistema | Pide la firma a la API y sube el archivo directo a S3 | Tarjeta arriba del chat: «Polo is working...», nombre, porcentaje, barra y «×» para cancelar |
+| 5 | Sistema | Muestra el mensaje con el archivo y envía un solo POST con `media_key` | El historial guarda la clave, nunca el archivo local |
+| 6 | Polo | Analiza el archivo y responde | Puntos de espera; pasados 3 s sin respuesta, la tarjeta «Polo is working...» |
+
+**Dictar:** el micrófono solo aparece si el navegador tiene reconocimiento de voz (no en Brave).
+
+| # | Actor | Acción | Estado del sistema |
+|---|---|---|---|
+| 1 | Persona | Pulsa el micrófono y, si es la primera vez, concede el permiso | El campo crece, el encabezado dice «Escuchando» |
+| 2 | Sistema | Escribe mientras la persona habla | Lo confirmado en blanco y lo provisional atenuado; si el navegador corta por silencio, la escucha se reanuda |
+| 3 | Persona | Pulsa «Listo» | El texto se agrega a lo que ya estaba escrito, para corregirlo; nunca se envía solo (máximo 2 000 caracteres) |
+| 3b | Persona | O cancela con el botón o con Escape | Se descarta solo lo de esa escucha |
+
+Minimizar, cerrar o abrir el historial compacto apaga el micrófono. En español el widget agrega la «¿» inicial que el navegador no pone; las admiraciones se escriben a mano.
+
+**Texto sin enviar:** se conserva al minimizar o abrir el historial; se borra al cerrar, al enviar, al cambiar de conversación o al borrar la activa.
+
+**Ver un archivo del historial:** el widget pide una URL firmada de 5 minutos y mientras tanto dice «Preparando tu archivo…». Si el archivo ya no existe, dice «Este archivo ya no está disponible.»; si no carga, «No pude cargar el archivo.» con «Reintentar».
+
+**Casos de error:**
+
+| Situación | Qué pasa |
+|---|---|
+| La firma o la subida fallan | Aviso «No pude subir el archivo. Inténtalo de nuevo.»; el archivo y el texto escrito se conservan |
+| La persona cancela la subida | No se envía nada ni aparece error; el archivo y el texto se conservan |
+| Sin conexión | Aviso de sin conexión, sin intentar la subida |
+| Dictado sin permiso, sin micrófono, sin nada escuchado u otra falla | Aviso propio de cada caso; lo ya dictado se conserva en el campo |
+| La sesión no se puede verificar, o el navegador ya no tiene espacio para guardar el historial | Tarjeta dentro del chat, que sigue abierto; con el chat cerrado, un globo junto al botón |
+
 ## Flujo 3 — Ver, cambiar y eliminar conversaciones del historial
 
 **Objetivo:** el visitante retoma una conversación anterior, o limpia su historial.

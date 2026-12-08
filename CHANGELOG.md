@@ -6,11 +6,25 @@ La versión de **producto** Polaria WMS (web + API + BD + este widget) es **2.7.
 
 ## [Unreleased]
 
+### Added
+- Modo `polo` (spec 014 de la API de Polo, POL-496), apagado por defecto: `backend: 'n8n' | 'polo'` y `webhookUrl` se resuelven en ejecución (`initMateoWidget` → `VITE_BACKEND` / `VITE_N8N_WEBHOOK_URL` → n8n); `n8nWebhookUrl` vale como alias. Con `n8n` el widget se comporta exactamente como antes. Un `backend` desconocido vale `n8n` y una URL que no sea `https:` se ignora.
+- Con `polo`: validación de archivos en el navegador (tipo por firma de bytes, tope por tipo, duración), subida firmada a S3 con progreso y cancelación (`POST /archivos/firma` y `/archivos/lectura` de la API), imagen y video como mensaje (`media_key` y `media_caption` en el cuerpo) y `x-amz-content-sha256` en todo `POST` (exigido por CloudFront con OAC). El widget no graba ni envía audio.
+- Historial con `video` e `image` con `mediaKey` en `/mateo/conversaciones/:id/mensajes` (requiere la migración 126 y la API del WMS con `mediaKey`). Los títulos marcador de un chat sin texto son `Imagen` y `Video`; un mensaje de audio que llegue del servidor se muestra como archivo no disponible.
+- Rediseño del modo `polo`: isotipo e ilustraciones de Polo, fuente Inter incluida en el paquete, ventana de 340 × 480, mensajes translúcidos con resplandor, saludo propio, historial, menú «+» con Imagen y Video, tarjeta «Polo is working...» (subida con progreso y cancelación; espera de más de 3 s) y movimiento de apertura, cierre y pantalla completa que respeta `prefers-reduced-motion`. Con `n8n` nada de esto aparece.
+- Dictado en `polo`: el micrófono escribe en el campo lo que la persona dice, con el servicio de voz del navegador; nunca envía solo y agrega en español la «¿» que falta. No aparece en navegadores sin esa función ni en Brave.
+- Alertas dentro de Polo (sesión, historial que no se puede guardar, archivo no permitido y confirmaciones) en lugar de SweetAlert2; con el chat cerrado salen en un globo junto al botón. Con `n8n` sigue SweetAlert2.
+- Si la subida falla o se cancela, el archivo y el texto escrito se conservan. Un archivo que no carga ofrece «Reintentar».
+
 ### Changed
 - Sesión del host (y cierre del widget): **7 días**, alineado a Polaria WMS.
 
 ### Fixed
+- El panel del chat ya no se puede desplazar entero al llevar a la vista un texto para lectores de pantalla de un mensaje (por ejemplo, el prefijo de un error).
 - POL-245: imagen y texto se envían como un solo mensaje de usuario y un solo POST a n8n (`image_caption`). El pie se muestra en la misma burbuja y se conserva en el historial.
+- Con Polo, el texto sin enviar se conserva al minimizar el chat o al abrir el historial; se borra al cerrar, al enviar, al cambiar de conversación o al borrar la activa.
+- El foco vuelve y queda retenido donde corresponde dentro del shadow root: antes se leía el elemento anfitrión en lugar del control enfocado.
+- El campo de texto recalcula su alto cuando cambia de ancho; ya no queda estirado al pasar a pantalla completa con el historial abierto.
+- Con Polo, la lista queda al final aunque las imágenes y los videos carguen después: al abrir una conversación desde el historial o al reabrir el chat ya no se oculta la última respuesta. Quien subió a leer no se mueve.
 
 ## [2.7.15] — 2026-09-25
 

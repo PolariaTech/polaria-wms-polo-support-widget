@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChatButton } from './components/ChatButton';
 import { ChatModal } from './components/ChatModal';
 import { useConversations } from './hooks/useConversations';
 import { useChat } from './hooks/useChat';
+import { useLimpiezaAlEnviar } from './hooks/useLimpiezaAlEnviar';
+import { useVentanaWidget } from './hooks/useVentanaWidget';
+import { useAccionesWidget } from './hooks/useAccionesWidget';
+import { construirVistaChatModal } from './vistaChatModal';
 import { onAuthError, type TokenAuthError } from './lib/authToken';
 import { showAuthSessionError } from './lib/alerts';
 import { registerChatCloseHandler } from './lib/widgetHostBridge';
-
-const HIDE_ANIMATION_MS = 200;
+import { esPolo } from './lib/backendConfig';
+import { PoloBubble } from './components/PoloBubble';
 
 function App() {
   const conv = useConversations();
@@ -18,111 +22,37 @@ function App() {
     addMessage: conv.addMessage,
     replaceMessage: conv.replaceMessage,
   });
+  // Borrador del campo: vive aquí y no en ChatModal, para sobrevivir a minimizar.
+  const draftRef = useRef('');
+  // Con el chat minimizado el campo no está montado: aquí se vacía el texto al salir el archivo enviado.
+  useLimpiezaAlEnviar(chat.selectedMedia !== null, chat.isSending, () => {
+    draftRef.current = '';
+  });
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [animateIn, setAnimateIn] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const ventana = useVentanaWidget(chat.isSending);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const [hasUnread, setHasUnread] = useState(false);
-  const wasSendingRef = useRef(false);
-
-  useEffect(() => {
-    if (wasSendingRef.current && !chat.isSending && !isOpen) {
-      setHasUnread(true);
-    }
-    wasSendingRef.current = chat.isSending;
-  }, [chat.isSending, isOpen]);
-
-  const openChat = useCallback(() => {
-    setIsOpen(true);
-    setHasUnread(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => setAnimateIn(true)));
-  }, []);
-
-  const hideChat = useCallback((afterClose?: () => void) => {
-    setAnimateIn(false);
-    window.setTimeout(() => {
-      setIsOpen(false);
-      afterClose?.();
-    }, HIDE_ANIMATION_MS);
-  }, []);
-
-  const resetWidget = useCallback(() => {
-    setIsFullscreen(false);
-    setHistoryOpen(false);
-    conv.startNewConversation();
-    chat.setSelectedImage(null);
-    setLightboxSrc(null);
-  }, [conv, chat]);
-
-  const minimizeChat = useCallback(() => hideChat(), [hideChat]);
-  const closeChat = useCallback(() => hideChat(resetWidget), [hideChat, resetWidget]);
+  const acciones = useAccionesWidget({ conv, chat, ventana, setLightboxSrc, draftRef });
+  const { closeChat } = acciones;
 
   useEffect(() => registerChatCloseHandler(closeChat), [closeChat]);
 
   useEffect(() => {
     return onAuthError((_err: TokenAuthError) => {
-      closeChat();
+      // Con polo el chat queda abierto: el aviso de sesión va dentro de la ventana o en el globo.
+      if (!esPolo()) closeChat();
       void showAuthSessionError();
     });
   }, [closeChat]);
 
-  const toggleFullscreen = useCallback(() => {
-    setIsFullscreen((f) => {
-      const next = !f;
-      setHistoryOpen(next);
-      return next;
-    });
-  }, []);
-
-  const toggleHistory = useCallback(() => setHistoryOpen((h) => !h), []);
-  const closeHistory = useCallback(() => setHistoryOpen(false), []);
-
-  const handleNewConversation = useCallback(() => {
-    conv.startNewConversation();
-    chat.setSelectedImage(null);
-    setLightboxSrc(null);
-  }, [conv, chat]);
+  const vista = construirVistaChatModal({ conv, chat, ventana, acciones, lightboxSrc, setLightboxSrc, draftRef });
 
   return (
     <>
-      {!isOpen && <ChatButton onClick={openChat} hasUnread={hasUnread} />}
+      {!ventana.isOpen && <ChatButton onClick={ventana.openChat} hasUnread={ventana.hasUnread} />}
+      {!ventana.isOpen && esPolo() && <PoloBubble />}
 
-      {isOpen && (
-        <ChatModal
-          modal={{
-            animateIn,
-            isFullscreen,
-            onToggleFullscreen: toggleFullscreen,
-            onMinimize: minimizeChat,
-            onClose: closeChat,
-          }}
-          history={{
-            conversations: conv.conversations,
-            currentConversationId: conv.currentConversationId,
-            onSelect: conv.loadConversation,
-            onNewConversation: handleNewConversation,
-            onDeleteConversation: conv.deleteConversation,
-            onClearAll: conv.clearAllConversations,
-            isOpen: historyOpen,
-            onToggle: toggleHistory,
-            onClose: closeHistory,
-          }}
-          chat={{
-            visibleMessages: conv.visibleMessages,
-            isSending: chat.isSending,
-            selectedImage: chat.selectedImage,
-            onImageSelected: chat.setSelectedImage,
-            onImageRemoved: () => chat.setSelectedImage(null),
-            onSend: chat.sendMessage,
-          }}
-          lightbox={{
-            src: lightboxSrc,
-            onOpen: setLightboxSrc,
-            onClose: () => setLightboxSrc(null),
-          }}
-        />
+      {ventana.isOpen && (
+        <ChatModal modal={vista.modal} history={vista.history} chat={vista.chat} lightbox={vista.lightbox} />
       )}
     </>
   );

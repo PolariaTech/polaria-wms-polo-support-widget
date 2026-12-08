@@ -14,10 +14,12 @@
  * `message_id` = `widget_mensaje.id_mensaje` (estable en reintentos JWT).
  */
 import { useCallback, useRef, useState } from 'react';
-import type { Message, SelectedImage } from '../types';
+import type { Message, MessageType, SelectedImage, SelectedMedia } from '../types';
 import { uploadToCloudinary } from '../lib/cloudinary';
+import { getBackendConfig } from '../lib/backendConfig';
 import { buildImageMessage, buildTextMessage, sendToN8n } from '../lib/webhook';
 import { t } from '../i18n';
+import { useMediaSend } from './useMediaSend';
 
 export interface UseChatArgs {
   ensureConversation: () => string;
@@ -28,7 +30,7 @@ export interface UseChatArgs {
   addMessage: (
     convId: string,
     role: 'user' | 'ai',
-    type: 'text' | 'image',
+    type: MessageType,
     content: string,
     timestamp?: number,
     titleOverride?: string,
@@ -37,10 +39,10 @@ export interface UseChatArgs {
   ) => void;
   replaceMessage: (
     convId: string,
-    type: 'text' | 'image',
+    type: MessageType,
     timestamp: number,
     newContent: string,
-    newType?: 'text' | 'image',
+    newType?: MessageType,
     syncRemote?: boolean,
   ) => void;
 }
@@ -50,6 +52,127 @@ export interface UseChatResult {
   selectedImage: SelectedImage | null;
   setSelectedImage: (image: SelectedImage | null) => void;
   sendMessage: (text: string) => Promise<void>;
+  selectedMedia: SelectedMedia | null;
+  setSelectedMedia: (media: SelectedMedia | null) => void;
+  uploadProgress: number | null;
+  cancelUpload: () => void;
+}
+
+/** Argumentos del hook más el estado y los setters que el envío necesita. */
+interface ContextoChat extends UseChatArgs {
+  selectedImage: SelectedImage | null;
+  setSelectedImage: (image: SelectedImage | null) => void;
+  selectedMedia: SelectedMedia | null;
+  sendMedia: (rawText: string) => Promise<void>;
+  isSendingRef: { current: boolean };
+  setIsSending: (valor: boolean) => void;
+}
+
+/** Envío de una imagen: se muestra al instante, se sube a Cloudinary y su URL va al webhook con el pie. */
+async function enviarImagen(
+  ctx: ContextoChat,
+  convId: string,
+  sentAt: number,
+  imagen: SelectedImage,
+  texto: string,
+): Promise<void> {
+  // Se persiste primero con la Data URL local para que se vea de
+  // inmediato mientras se sube a Cloudinary en segundo plano. Si hay
+  // caption, se usa como título de la conversación en vez del default
+  // "Imagen" (ver storage.ts). syncRemote=false: el id_mensaje se
+  // obtiene al persistir el contenido final (URL) antes de n8n.
+  ctx.addMessage(convId, 'user', 'image', imagen.data, sentAt, texto || undefined, undefined, false);
+
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    ctx.replaceMessage(convId, 'image', sentAt, t('imageSendFailed'), 'text', false);
+    ctx.addMessage(convId, 'ai', 'text', t('offlineError'), Date.now(), undefined, true);
+    return;
+  }
+
+  let imageUrl: string;
+  try {
+    imageUrl = await uploadToCloudinary(imagen.data, imagen.type);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    // Reemplaza el base64 local por un placeholder corto: si se deja el
+    // Data URL (hasta ~6.7MB para una imagen de 5MB) persistido para
+    // siempre en localStorage, unas pocas fallas agotan la cuota del
+    // navegador (~5-10MB) y todo guardado futuro empieza a fallar en silencio.
+    ctx.replaceMessage(convId, 'image', sentAt, t('imageSendFailed'), 'text', false);
+    ctx.addMessage(convId, 'ai', 'text', t('imageProcessError', { message }), Date.now(), undefined, true);
+    return;
+  }
+
+  ctx.replaceMessage(convId, 'image', sentAt, imageUrl, 'image', false);
+
+  const n8nConvId = await ctx.resolveConversationIdForN8n(convId);
+  const messageId = await ctx.persistUserMessageForN8n(convId, {
+    role: 'user',
+    type: 'image',
+    content: imageUrl,
+    caption: texto || undefined,
+    timestamp: sentAt,
+  });
+
+  // Un solo POST: image_url + pie en message_text/image_caption (POL-245/291).
+  const imageReply = await sendToN8n(buildImageMessage(imageUrl, n8nConvId, messageId, texto || undefined));
+  ctx.addMessage(convId, 'ai', 'text', imageReply.text, Date.now(), undefined, imageReply.isError);
+}
+
+/** Envío de texto: se muestra al instante, se persiste y se envía al webhook. */
+async function enviarTexto(ctx: ContextoChat, convId: string, sentAt: number, texto: string): Promise<void> {
+  // syncRemote=false: persistUserMessageForN8n guarda una sola vez y
+  // obtiene id_mensaje antes del webhook (POL-291).
+  ctx.addMessage(convId, 'user', 'text', texto, sentAt, undefined, undefined, false);
+
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    ctx.addMessage(convId, 'ai', 'text', t('offlineError'), Date.now(), undefined, true);
+    return;
+  }
+
+  const n8nConvId = await ctx.resolveConversationIdForN8n(convId);
+  const messageId = await ctx.persistUserMessageForN8n(convId, {
+    role: 'user',
+    type: 'text',
+    content: texto,
+    timestamp: sentAt,
+  });
+  const reply = await sendToN8n(buildTextMessage(texto, n8nConvId, messageId));
+  ctx.addMessage(convId, 'ai', 'text', reply.text, Date.now(), undefined, reply.isError);
+}
+
+/** Envío completo: guard síncrono, media en polo, imagen o texto, y cierre del estado de envío. */
+async function enviarMensaje(ctx: ContextoChat, rawText: string): Promise<void> {
+  if (getBackendConfig().backend === 'polo' && ctx.selectedMedia) {
+    await ctx.sendMedia(rawText);
+    return;
+  }
+  if (ctx.isSendingRef.current) return;
+
+  const capturedText = rawText.trim();
+  const capturedImage = ctx.selectedImage;
+  if (!capturedText && !capturedImage) return;
+
+  const capturedConvId = ctx.ensureConversation();
+  const sentAt = Date.now();
+
+  ctx.isSendingRef.current = true;
+  ctx.setSelectedImage(null);
+  ctx.setIsSending(true);
+
+  try {
+    if (capturedImage) {
+      await enviarImagen(ctx, capturedConvId, sentAt, capturedImage, capturedText);
+    } else {
+      await enviarTexto(ctx, capturedConvId, sentAt, capturedText);
+    }
+  } catch (err) {
+    console.warn('[useChat] no se pudo resolver conversation_id / message_id para n8n:', err);
+    ctx.addMessage(capturedConvId, 'ai', 'text', t('webhookConnectionError'), Date.now(), undefined, true);
+  } finally {
+    ctx.isSendingRef.current = false;
+    ctx.setIsSending(false);
+  }
 }
 
 export function useChat({
@@ -66,121 +189,38 @@ export function useChat({
   // renderizó — dos llamadas a `sendMessage` disparadas antes de un re-render
   // (ej. Enter mantenido presionado) verían el mismo `isSending` state stale.
   const isSendingRef = useRef(false);
+  const media = useMediaSend({ ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage });
+  const { selectedMedia, sendMedia } = media;
 
   const sendMessage = useCallback(
-    async (rawText: string) => {
-      if (isSendingRef.current) return;
-
-      const capturedText = rawText.trim();
-      const capturedImage = selectedImage;
-      if (!capturedText && !capturedImage) return;
-
-      const capturedConvId = ensureConversation();
-      const sentAt = Date.now();
-
-      isSendingRef.current = true;
-      setSelectedImage(null);
-      setIsSending(true);
-
-      try {
-        if (capturedImage) {
-          // Se persiste primero con la Data URL local para que se vea de
-          // inmediato mientras se sube a Cloudinary en segundo plano. Si hay
-          // caption, se usa como título de la conversación en vez del default
-          // "Imagen" (ver storage.ts). syncRemote=false: el id_mensaje se
-          // obtiene al persistir el contenido final (URL) antes de n8n.
-          addMessage(
-            capturedConvId,
-            'user',
-            'image',
-            capturedImage.data,
-            sentAt,
-            capturedText || undefined,
-            undefined,
-            false,
-          );
-
-          if (typeof navigator !== 'undefined' && !navigator.onLine) {
-            replaceMessage(capturedConvId, 'image', sentAt, t('imageSendFailed'), 'text', false);
-            addMessage(capturedConvId, 'ai', 'text', t('offlineError'), Date.now(), undefined, true);
-            return;
-          }
-
-          let imageUrl: string;
-          try {
-            imageUrl = await uploadToCloudinary(capturedImage.data, capturedImage.type);
-          } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            // Reemplaza el base64 local por un placeholder corto: si se deja el
-            // Data URL (hasta ~6.7MB para una imagen de 5MB) persistido para
-            // siempre en localStorage, unas pocas fallas agotan la cuota del
-            // navegador (~5-10MB) y todo guardado futuro empieza a fallar en silencio.
-            replaceMessage(capturedConvId, 'image', sentAt, t('imageSendFailed'), 'text', false);
-            addMessage(capturedConvId, 'ai', 'text', t('imageProcessError', { message }), Date.now(), undefined, true);
-            return;
-          }
-
-          replaceMessage(capturedConvId, 'image', sentAt, imageUrl, 'image', false);
-
-          const n8nConvId = await resolveConversationIdForN8n(capturedConvId);
-          const messageId = await persistUserMessageForN8n(capturedConvId, {
-            role: 'user',
-            type: 'image',
-            content: imageUrl,
-            caption: capturedText || undefined,
-            timestamp: sentAt,
-          });
-
-          // Un solo POST: image_url + pie en message_text/image_caption (POL-245/291).
-          const imageReply = await sendToN8n(
-            buildImageMessage(imageUrl, n8nConvId, messageId, capturedText || undefined),
-          );
-          addMessage(capturedConvId, 'ai', 'text', imageReply.text, Date.now(), undefined, imageReply.isError);
-        } else {
-          // syncRemote=false: persistUserMessageForN8n guarda una sola vez y
-          // obtiene id_mensaje antes del webhook (POL-291).
-          addMessage(capturedConvId, 'user', 'text', capturedText, sentAt, undefined, undefined, false);
-
-          if (typeof navigator !== 'undefined' && !navigator.onLine) {
-            addMessage(capturedConvId, 'ai', 'text', t('offlineError'), Date.now(), undefined, true);
-            return;
-          }
-
-          const n8nConvId = await resolveConversationIdForN8n(capturedConvId);
-          const messageId = await persistUserMessageForN8n(capturedConvId, {
-            role: 'user',
-            type: 'text',
-            content: capturedText,
-            timestamp: sentAt,
-          });
-          const reply = await sendToN8n(buildTextMessage(capturedText, n8nConvId, messageId));
-          addMessage(capturedConvId, 'ai', 'text', reply.text, Date.now(), undefined, reply.isError);
-        }
-      } catch (err) {
-        console.warn('[useChat] no se pudo resolver conversation_id / message_id para n8n:', err);
-        addMessage(
-          capturedConvId,
-          'ai',
-          'text',
-          t('webhookConnectionError'),
-          Date.now(),
-          undefined,
-          true,
-        );
-      } finally {
-        isSendingRef.current = false;
-        setIsSending(false);
-      }
-    },
-    [
-      selectedImage,
-      ensureConversation,
-      resolveConversationIdForN8n,
-      persistUserMessageForN8n,
-      addMessage,
-      replaceMessage,
-    ],
+    (rawText: string) =>
+      enviarMensaje(
+        {
+          ensureConversation,
+          resolveConversationIdForN8n,
+          persistUserMessageForN8n,
+          addMessage,
+          replaceMessage,
+          selectedImage,
+          setSelectedImage,
+          selectedMedia,
+          sendMedia,
+          isSendingRef,
+          setIsSending,
+        },
+        rawText,
+      ),
+    [selectedImage, selectedMedia, sendMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replaceMessage],
   );
 
-  return { isSending, selectedImage, setSelectedImage, sendMessage };
+  return {
+    isSending: isSending || media.isSending,
+    selectedImage,
+    setSelectedImage,
+    sendMessage,
+    selectedMedia,
+    setSelectedMedia: media.setSelectedMedia,
+    uploadProgress: media.uploadProgress,
+    cancelUpload: media.cancelUpload,
+  };
 }

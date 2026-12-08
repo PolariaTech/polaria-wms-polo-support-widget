@@ -57,6 +57,8 @@ El widget se embebe en `polaria.tech`. Si su CSS (el preflight de Tailwind, que 
 
 **Excepción documentada:** SweetAlert2 (diálogos de alerta/confirmación) no puede vivir dentro de un shadow root — su función interna `getContainer()` está codificada a `document.body.querySelector(...)`, sin importar el `target` que se le pase (confirmado leyendo su código fuente, no es un bug de configuración nuestro). Por eso su tema visual (`src/swalTheme.css`) se importa aparte, sin `?inline`, y Vite lo inyecta en el `<head>` del documento normal — es la única porción de CSS del widget que intencionalmente no está aislada, acotada a clases con prefijo único (`mateo-swal-*`) para minimizar colisión con el sitio anfitrión.
 
+**Con `backend: 'polo'` no se usa SweetAlert2:** los avisos viven dentro del shadow root. `lib/poloAlerts.ts` guarda un diálogo y un aviso a la vez, y `PoloDialog` (dentro del chat), `PoloBubble` (junto al botón, con el chat cerrado) y `PoloComposer` (sobre el campo) lo leen. La excepción de arriba sigue vigente solo para `n8n`. Dentro de un shadow root `document.activeElement` devuelve el anfitrión, así que el foco se lee desde la raíz del nodo (`lib/foco.ts`).
+
 ## Capas del código (`src/`)
 
 | Capa | Responsabilidad | Regla de dependencia |
@@ -65,6 +67,9 @@ El widget se embebe en `polaria.tech`. Si su CSS (el preflight de Tailwind, que 
 | `hooks/` | Estado y orquestación (`useChat`, `useConversations`) + utilidades de foco (`useFocusTrap`, `useFocusRestore`). | Pueden llamar a `lib/`, no a componentes. |
 | `lib/` | Módulos puros o casi-puros: red (`webhook.ts`, `cloudinary.ts`, `http.ts`), persistencia (`storage.ts`), alertas (`alerts.ts`), utilidades (`format.ts`, `fileSignature.ts`). | No importan React. Testeados con Vitest. |
 | `i18n/` | Diccionarios `es`/`en` + función `t()`. Locale resuelto una sola vez al cargar (`navigator.language`). | Usado tanto por componentes como por `lib/` — por eso es una función de módulo, no un hook/Context (ver ADR-0002). |
+| `lib/` (modo `polo`) | `backendConfig.ts` resuelve el backend y la URL en ejecución; `bodyHash.ts`, `apiPost.ts`, `archivos.ts`, `archivosLectura.ts` y `mediaValidation.ts` validan, suben y leen archivos; `mediaMessage.ts` y `messageMedia.ts` arman el mensaje y deciden qué se sincroniza. El hook `useMediaSend` orquesta el envío con `useChat`. Apagado por defecto (`n8n`). | Sin dependencias de `components/`. |
+| `components/` y `hooks/` (modo `polo`) | `PoloComposer` es el campo, con `AttachMenu`, `MicButton`, `DictationPanel` y `MediaChip`; `PoloCard` muestra la subida y la espera larga (`useEsperaLarga`); `PoloNotice` los errores; `MediaContent` el archivo en la burbuja. `useMediaPicker` valida y reemplaza la selección, `useDictado` maneja la escucha (`lib/dictado.ts` y `lib/signosDictado.ts`) y `useFileUrl` resuelve la URL de lectura. | La marca («Polo» o «Mateo») la resuelve `t()` desde `getBackendConfig()`. |
+| Estilos y recursos (modo `polo`) | `polo*.css` bajo la clase `.polo`; fuente Inter registrada con `FontFace` (`lib/fuentePolo.ts`), porque un `@font-face` dentro del shadow root no se registra; ilustraciones en `assets/`, copias idénticas de las de la marca Polaria (las pruebas comparan la huella). | Todo va dentro del paquete: la página anfitriona no aporta estilos ni archivos. |
 | `config.ts` / `types.ts` | Constantes, variables de entorno, tipos compartidos (`Message`, `Conversation`, `SelectedImage`). | Sin lógica. |
 
 ## Flujo de datos de un mensaje (resumen — detalle completo en `docs/FLUJOS_DE_NEGOCIO.md`)

@@ -1,6 +1,6 @@
 # Integraciones externas — Mateo Support Widget
 
-> Audiencia: cualquiera que necesite entender o probar cómo el widget habla con n8n o Cloudinary. Este widget no expone OpenAPI propia — consume las APIs de abajo.
+> Audiencia: cualquiera que necesite entender o probar cómo el widget habla con n8n, la API de Polo, S3, Cloudinary o el API WMS. Este widget no expone OpenAPI propia — consume las APIs de abajo.
 
 ## 1. Webhook de n8n (Mateo)
 
@@ -114,6 +114,14 @@ upload_preset={preset}
 
 Usa solo `secure_url` validada con `new URL(...)`.
 
+### Variante `polo` (API de Polo, spec 014)
+
+Con `backend: 'polo'` el mismo `POST {webhookUrl}` lleva `media_key` y `media_caption` (si hay pie) en vez de `image_url`, `message_url` e `image_caption`, para `message_type` `image` o `video` (la API también acepta `audio`, pero el widget no lo envía); `message_text` va vacío o con el pie. Todo `POST` agrega la cabecera `x-amz-content-sha256` con el SHA-256 del cuerpo (CloudFront con OAC la exige). Antes de enviar, el archivo se sube a S3: `POST /archivos/firma` devuelve una política firmada y la clave `media/<usuario>/<conversación>/<uuid>.<ext>`, la subida va por XHR (con progreso) y `POST /archivos/lectura` devuelve una URL firmada de 300 s para mostrar el archivo. Cuerpos de ejemplo: `src/test/cuerpos-widget.json`, copia idéntica de la de la API (`specs/014-widget/contracts/`).
+
+### Dictado (servicio de voz del navegador)
+
+Con `backend: 'polo'` el micrófono usa `SpeechRecognition` o `webkitSpeechRecognition`. **El audio lo procesa el proveedor del navegador** (en Chrome, Google), fuera de Polaria: el widget no lo graba, no lo guarda y no lo envía a la API de Polo; solo recibe texto, que la persona revisa antes de enviar. No se pide reconocimiento en el equipo. Idioma: `es-CO` o `en-US` según el widget. Sin la función en el navegador, o en Brave, no hay micrófono.
+
 ## 3. API conversaciones (Polaria WMS)
 
 En embed Polaria: `conversationApiBase` → CRUD `/mateo/conversaciones` (tablas `widget_*`).
@@ -137,6 +145,8 @@ Body append:
   "createdAt": "2026-07-16T17:45:00.000Z"
 }
 ```
+
+Con `backend: 'polo'`, `tipo` admite además `video`, y los archivos mandan `mediaKey` (la clave `media/…`) en vez de `urlImagen`; `contenido` es el pie o vacío. El servidor también puede devolver `audio`, que el widget muestra como archivo no disponible. La respuesta devuelve `mediaKey` (`null` en texto y en el historial de Cloudinary). Requiere la migración 126 de `polaria-wms-db` y la API del WMS con `mediaKey`.
 
 ### Race id local → UUID
 

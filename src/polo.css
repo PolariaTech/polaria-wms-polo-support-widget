@@ -1,0 +1,244 @@
+/* Polo: rediseño de la spec 014 (maqueta rediseno-polo.html). Todo cuelga de
+   `.polo`, que solo llevan #modal-container y #chat-button con backend polo:
+   con n8n no se aplica nada de este archivo. Va importado desde index.css, así
+   entra en el CSS que embed.tsx inyecta en el shadow root. */
+
+.polo {
+  font-family: 'Polo Inter', Inter, sans-serif;
+}
+
+/* Encabezado: sin degradado, solo la línea inferior de la maqueta. */
+.polo .polo-encabezado {
+  background: none;
+  border-bottom: 1px solid rgba(248, 248, 246, 0.09);
+}
+
+/* Botones del encabezado con el vidrio de la maqueta. */
+.polo .polo-ctl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: rgba(248, 248, 246, 0.58);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.polo .polo-ctl:hover,
+.polo .polo-ctl:focus-visible {
+  background: rgba(248, 248, 246, 0.1);
+  color: #f8f8f6;
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 248, 246, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.polo .polo-ctl:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+/* Botón flotante: la sombra de la maqueta (.burbujaf). */
+.polo.polo-burbujaf {
+  box-shadow: 0 12px 30px rgba(0, 229, 204, 0.28);
+}
+
+/* Mensajes Velo: burbuja de Polo translúcida y burbuja de la persona en degradado, ambas sin borde.
+   Radio 15 px; la persona lleva la esquina inferior derecha en 4 px. Texto de 13 px con altura de línea 1,5. */
+.polo .polo-burbuja,
+.polo .polo-burbuja-persona {
+  border-radius: 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f8f8f6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.polo .polo-burbuja p,
+.polo .polo-burbuja-persona p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f8f8f6;
+}
+
+.polo .polo-burbuja {
+  background: rgba(248, 248, 246, 0.055);
+}
+
+.polo .polo-burbuja-persona {
+  border-radius: 15px 15px 4px 15px;
+  background: linear-gradient(130deg, rgba(0, 229, 204, 0.24), rgba(0, 85, 200, 0.2));
+}
+
+/* Fondo del chat: aurora quieta al 50 %. Va en el contenedor con scroll, así no
+   se desplaza con los mensajes. */
+.polo #messages-container {
+  background:
+    radial-gradient(60% 34% at 88% 30%, rgba(0, 229, 204, 0.17), transparent 70%),
+    radial-gradient(70% 40% at 8% 62%, rgba(0, 85, 200, 0.23), transparent 72%),
+    radial-gradient(50% 28% at 70% 92%, rgba(0, 210, 250, 0.11), transparent 70%);
+}
+
+/* Barras de desplazamiento delgadas y translúcidas. Firefox usa las propiedades
+   estándar (scrollbar-width y scrollbar-color). Chromium y Safari usan los
+   pseudoelementos ::-webkit-scrollbar: si además se pusieran las propiedades
+   estándar, Chrome en Windows pinta flechas, así que van solo fuera de ellos. */
+@supports not selector(::-webkit-scrollbar) {
+  .polo * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(248, 248, 246, 0.16) transparent;
+  }
+}
+
+.polo *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.polo *::-webkit-scrollbar-thumb {
+  background: rgba(248, 248, 246, 0.16);
+  border-radius: 999px;
+}
+
+.polo *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.polo *::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Estos dos contenedores tienen su barra en index.css con más especificidad; se repinta aquí. */
+.polo #messages-container::-webkit-scrollbar-thumb,
+.polo .chat-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(248, 248, 246, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-ctl,
+  .polo.polo-burbujaf {
+    transition: none;
+  }
+}
+
+/* Menú «+»: dos burbujas de vidrio que suben desde el botón, sin caja. */
+.polo .polo-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.polo .polo-menu-it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f8f8f6;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  animation: polo-menu-sube 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.polo .polo-menu-it:first-child {
+  animation-delay: 0.05s;
+}
+
+.polo .polo-menu-it:focus-visible {
+  outline: none;
+}
+
+.polo .polo-menu-circulo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(248, 248, 246, 0.13);
+  border-radius: 50%;
+  background: rgba(248, 248, 246, 0.07);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.polo .polo-menu-it:hover .polo-menu-circulo,
+.polo .polo-menu-it:focus-visible .polo-menu-circulo {
+  background: rgba(0, 229, 204, 0.16);
+  border-color: rgba(0, 229, 204, 0.45);
+}
+
+.polo .polo-menu-icono {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #00e5cc;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes polo-menu-sube {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    transform-origin: 21px 100%;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Con el menú abierto, la lista de mensajes se atenúa. No hay capa encima: sigue recibiendo clics. */
+.polo #messages-container {
+  transition: opacity 0.22s, filter 0.22s;
+}
+
+.polo #chat-scale-root:has(.polo-menu) #messages-container {
+  opacity: 0.16;
+  filter: blur(3px);
+}
+
+/* Preparación de un archivo remoto: solo el texto, sin imagen ni animación. */
+.polo .polo-preparando {
+  font-size: 12px;
+  color: rgba(248, 248, 246, 0.6);
+}
+
+/* Aviso dentro de la lista de mensajes: sin el margen del pie. */
+.polo .polo-aviso.polo-aviso-lista {
+  margin: 0;
+}
+
+/* Texto del aviso y botón apilados (texto arriba), para que no queden en una línea apretada. */
+.polo .polo-aviso-apilado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-menu-it,
+  .polo .polo-menu-circulo,
+  .polo #messages-container {
+    animation: none;
+    transition: none;
+  }
+}

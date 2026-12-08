@@ -1,0 +1,85 @@
+/* Polo: ventana, encabezado, mensajes, pie y pantalla completa (maqueta rediseno-polo.html, spec 014).
+   Como polo.css, todo cuelga de `.polo`: con n8n no se aplica nada. Va importado desde index.css, sin capa,
+   así gana a las utilidades de Tailwind. */
+
+/* Ventana: fondo, radio y sombra de la maqueta. El borde tenue va en el marco superpuesto (.polo-borde). */
+#modal-container.polo {
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(0, 85, 200, 0.16), transparent 60%),
+    linear-gradient(160deg, #06121a, #020609 70%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.polo .polo-borde {
+  border-color: rgba(248, 248, 246, 0.09);
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+/* Encabezado: relleno 15 px 16 px y espacio de 11 px; título de 13,5 px en 600 y estado de 11 px, con altura de línea normal. */
+.polo .polo-encabezado-fila {
+  padding: 15px 16px;
+  gap: 11px;
+}
+
+.polo .polo-encabezado-titulo {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: normal;
+  color: #f8f8f6;
+  white-space: nowrap;
+}
+
+.polo .polo-encabezado-estado {
+  font-size: 11px;
+  line-height: normal;
+  color: #00e5cc;
+  white-space: nowrap;
+}
+
+/* Botones del encabezado separados 1 px. */
+.polo .polo-ctls {
+  gap: 1px;
+}
+
+/* Con mensajes, la columna ocupa al menos el alto del scroll y los mensajes quedan sobre el campo.
+   Se ancla la columna, no el contenedor con scroll: con conversaciones largas el scroll funciona igual. */
+.polo .polo-anclada-abajo {
+  min-height: 100%;
+  justify-content: flex-end;
+}
+
+/* Pie del campo: sin borde ni relleno superior; el campo va centrado. */
+.polo .polo-pie {
+  padding: 0 12px 12px;
+}
+
+/* Avatar junto a la hora: alinea con el borde inferior de la burbuja (3 px de margen de la hora + 15 px de línea). */
+.polo .chat-msg-time {
+  line-height: 15px;
+}
+
+.polo .polo-fila-con-hora .polo-avatar-mensaje {
+  margin-bottom: 18px;
+}
+
+/* El pie va en 600 px como máximo y la columna de mensajes tiene un ancho de lectura centrado, también en compacto:
+   así nada salta al cambiar de tamaño (poloMovimiento.css anima ese cambio). */
+.polo .polo-pie-caja {
+  margin: 0 auto;
+  width: min(600px, 100%);
+}
+
+#modal-container.polo #messages-column {
+  max-width: none;
+  padding-left: max(14px, calc(50% - 300px));
+  padding-right: max(14px, calc(50% - 300px));
+}
+
+/* Pantalla completa con polo: sin el escalado de 1,25 (el contenido ocupa el marco). */
+#modal-container.polo.is-fullscreen #chat-scale-root {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}

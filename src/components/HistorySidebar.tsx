@@ -1,6 +1,7 @@
 import type { Conversation } from '../types';
 import { HistoryPanel } from './HistoryPanel';
 import { SidebarToggleIcon } from './SidebarToggleIcon';
+import { esPolo } from '../lib/backendConfig';
 import { t } from '../i18n';
 import { useFocusRestore } from '../hooks/useFocusRestore';
 
@@ -25,8 +26,8 @@ export function HistorySidebar({ conversations, currentConversationId, onSelect,
   useFocusRestore();
 
   return (
-    <div className="w-[260px] h-full shrink-0 flex flex-col border-r border-[rgba(0,229,204,0.1)] bg-black/10">
-      <div className="flex items-center gap-[8px] px-[16px] py-[12px] border-b border-[rgba(0,229,204,0.08)] shrink-0">
+    <div className={esPolo() ? 'polo-historial-columna' : 'w-[260px] h-full shrink-0 flex flex-col border-r border-[rgba(0,229,204,0.1)] bg-black/10'}>
+      <div className={esPolo() ? 'polo-historial-encabezado' : 'flex items-center gap-[8px] px-[16px] py-[12px] border-b border-[rgba(0,229,204,0.08)] shrink-0'}>
         <button
           onClick={onCollapse}
           className="flex items-center justify-center rounded-[8px] w-[28px] h-[28px] hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#00E5CC] focus:ring-offset-2 focus:ring-offset-transparent shrink-0 cursor-pointer"

@@ -1,10 +1,13 @@
 export type MessageRole = 'user' | 'ai';
-export type MessageType = 'text' | 'image';
+export type MessageType = 'text' | 'image' | 'video';
 
 export interface Message {
   role: MessageRole;
   type: MessageType;
-  /** Texto del mensaje, o URL/Data URL de la imagen si `type` es `'image'`. */
+  /**
+   * Texto del mensaje, o URL/Data URL de la imagen si `type` es `'image'`.
+   * Para video es la clave del archivo en S3 (media_key); para image con polo también puede ser la clave.
+   */
   content: string;
   timestamp: number;
   /**
@@ -31,4 +34,13 @@ export interface SelectedImage {
   data: string;
   name: string;
   type: string;
+}
+
+export interface SelectedMedia {
+  file: File;
+  tipo: 'image' | 'video';
+  contentType: string;
+  name: string;
+  /** URL blob: del archivo, para mostrarlo al instante. */
+  previewUrl: string;
 }

@@ -46,4 +46,13 @@ export const FETCH_TIMEOUT_MS = 120000;
 export const MAX_MESSAGE_LENGTH = 2000;
 
 /** Tamaño (ancho/alto) del modal cuando no está en pantalla completa. */
-export const DEFAULT_SIZE = { w: '320px', h: '420px' };
+const DEFAULT_SIZE = { w: '320px', h: '420px' };
+
+/** Tamaño de la ventana compacta con polo (maqueta de la 014). */
+const POLO_SIZE = { w: '340px', h: '480px' };
+
+/** Estilo de ancho y alto de la ventana compacta: el tamaño del backend, con el mínimo de la pantalla. */
+export function tamanoCompacto(polo: boolean): { width: string; height: string } {
+  const medida = polo ? POLO_SIZE : DEFAULT_SIZE;
+  return { width: `min(${medida.w}, calc(100vw - 3rem))`, height: `min(${medida.h}, calc(100vh - 3rem))` };
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { elementoConFoco } from '../lib/foco';
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -15,7 +16,7 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean): React.RefO
 
   useEffect(() => {
     if (!active) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = elementoConFoco();
     const container = containerRef.current;
     if (!container) return;
 
@@ -30,10 +31,11 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean): React.RefO
       const first = items[0];
       const last = items[items.length - 1];
       if (!first || !last) return;
-      if (e.shiftKey && document.activeElement === first) {
+      const enfocado = elementoConFoco();
+      if (e.shiftKey && enfocado === first) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && enfocado === last) {
         e.preventDefault();
         first.focus();
       }

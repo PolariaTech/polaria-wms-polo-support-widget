@@ -3,6 +3,7 @@ import { buildImageMessage, buildTextMessage, sendToN8n } from './webhook';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { N8N_WEBHOOK_URL } from '../config';
 import { t } from '../i18n';
+import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 
 function jsonResponse(body: unknown, init: { status?: number } = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -250,5 +251,29 @@ describe('sendToN8n', () => {
 
     expect(reply).toEqual({ text: t('webhookAuthError'), isError: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('[W-CFG-07] sendToN8n con backend polo', () => {
+  afterEach(() => {
+    resetBackendConfig();
+  });
+
+  it('envía el mensaje al webhook fijado por el host, no al de n8n', async () => {
+    setBackendConfig(
+      resolveBackendConfig(
+        { backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' },
+        undefined,
+      ),
+    );
+    configureTokenFetcher(async () => ({ token: 'jwt-valid', expiresIn: 300 }));
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ output: 'hola' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.polaria.tech/webhook/mateo-support');
   });
 });
