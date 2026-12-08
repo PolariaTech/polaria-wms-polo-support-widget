@@ -9,6 +9,7 @@ import { useAccionesWidget } from './hooks/useAccionesWidget';
 import { construirVistaChatModal } from './vistaChatModal';
 import { onAuthError, type TokenAuthError } from './lib/authToken';
 import { showAuthSessionError } from './lib/alerts';
+import { avisarFallo } from './lib/avisarFallo';
 import { registerChatCloseHandler } from './lib/widgetHostBridge';
 import { esPolo } from './lib/backendConfig';
 import { PoloBubble } from './components/PoloBubble';
@@ -40,7 +41,7 @@ function App() {
     return onAuthError((_err: TokenAuthError) => {
       // Con polo el chat queda abierto: el aviso de sesión va dentro de la ventana o en el globo.
       if (!esPolo()) closeChat();
-      void showAuthSessionError();
+      showAuthSessionError().catch(avisarFallo('[App] no se pudo mostrar el aviso de sesión'));
     });
   }, [closeChat]);
 

@@ -9,11 +9,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent, ReactNode } from 'react';
 import { t } from '../i18n';
+import { avisarFallo } from '../lib/avisarFallo';
 import { esPolo } from '../lib/backendConfig';
 
 interface AttachMenuProps {
   disabled: boolean;
-  onFile: (file: File) => void;
+  onFile: (file: File) => Promise<void>;
 }
 
 interface Opcion {
@@ -179,7 +180,7 @@ export function AttachMenu({ disabled, onFile }: AttachMenuProps) {
 
   const alCambiar = (evento: ChangeEvent<HTMLInputElement>) => {
     const archivo = evento.target.files?.[0];
-    if (archivo) onFile(archivo);
+    if (archivo) onFile(archivo).catch(avisarFallo('[AttachMenu] no se pudo adjuntar el archivo'));
     evento.target.value = '';
   };
 

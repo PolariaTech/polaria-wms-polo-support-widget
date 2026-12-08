@@ -9,6 +9,7 @@ import {
   showImageTooLargeError,
   showImageTypeError,
 } from '../lib/alerts';
+import { avisarFallo } from '../lib/avisarFallo';
 import { getBackendConfig } from '../lib/backendConfig';
 import { readFileSignature, sniffImageMimeType } from '../lib/fileSignature';
 import { imagenPegada } from '../lib/imagenPegada';
@@ -64,17 +65,17 @@ function readImageFile(file: File, onLoaded: (image: SelectedImage) => void) {
 /** Valida una imagen del modo n8n (tipo, tamaño y magic bytes) y avisa del motivo si no pasa. */
 async function imagenValida(file: File): Promise<boolean> {
   if (file.size > IMAGE_VALIDATION.MAX_FILE_SIZE) {
-    showImageTooLargeError(file.size);
+    await showImageTooLargeError(file.size);
     return false;
   }
   if (!isAllowedImageType(file.type)) {
-    showImageTypeError(file.type);
+    await showImageTypeError(file.type);
     return false;
   }
   // `file.type` viene de la extensión; los magic bytes confirman el contenido real.
   const firma = await readFileSignature(file).catch(() => null);
   if (!firma || !sniffImageMimeType(firma)) {
-    showImageContentMismatchError(file.name);
+    await showImageContentMismatchError(file.name);
     return false;
   }
   return true;
@@ -108,7 +109,7 @@ function useImagenN8n({ selectedImage, onImageSelected, onImageRemoved }: Imagen
 
   const handleFileInputChange = (evento: ChangeEvent<HTMLInputElement>) => {
     const file = evento.target.files?.[0];
-    if (file) void handleFile(file);
+    if (file) handleFile(file).catch(avisarFallo('[InputFooter] no se pudo adjuntar la imagen'));
   };
 
   const handleRemoveImage = () => {
@@ -135,7 +136,7 @@ function useCampoN8n(props: CampoN8nProps) {
     const archivo = imagenPegada(evento.clipboardData?.items);
     if (!archivo) return;
     evento.preventDefault();
-    void imagen.handleFile(archivo);
+    imagen.handleFile(archivo).catch(avisarFallo('[InputFooter] no se pudo adjuntar la imagen'));
   };
 
   const handleSend = () => {

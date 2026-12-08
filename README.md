@@ -35,7 +35,7 @@ Widget de chat de soporte para **Mateo**, el asistente de IA de Polaria. Embebib
 
 1. Clona el repositorio y entra a esta carpeta:
    ```bash
-   cd Widget-react
+   cd polaria-wms-polo-support-widget
    ```
 
 2. Instala las dependencias:
@@ -101,7 +101,7 @@ Ninguna de estas es un secreto de build (no hay API keys ni credenciales aquí):
 ## Estructura del proyecto
 
 ```
-Widget-react/
+polaria-wms-polo-support-widget/
 ├── src/
 │   ├── components/     # Componentes de UI (ChatButton, ChatModal, Header, HistoryPanel...)
 │   ├── hooks/          # useChat (envío de mensajes), useConversations (historial),

@@ -8,6 +8,7 @@
  * `retry` se descartan.
  */
 import { useEffect, useState } from 'react';
+import { avisarFallo } from '../lib/avisarFallo';
 import { resolveFileUrl, type FileLookup } from '../lib/archivosLectura';
 import { isMediaKey } from '../lib/messageMedia';
 
@@ -33,9 +34,14 @@ export function useFileUrl(content: string): FileUrlState {
   useEffect(() => {
     if (!esClave) return;
     let vigente = true;
-    resolveFileUrl(content).then((lookup) => {
-      if (vigente) setResultado({ clave: content, numero, lookup });
-    });
+    resolveFileUrl(content)
+      .then((lookup) => {
+        if (vigente) setResultado({ clave: content, numero, lookup });
+      })
+      .catch((motivo: unknown) => {
+        avisarFallo('[useFileUrl] no se pudo resolver el archivo')(motivo);
+        if (vigente) setResultado({ clave: content, numero, lookup: { estado: 'error' } });
+      });
     return () => {
       vigente = false;
     };

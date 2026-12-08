@@ -31,7 +31,7 @@ function usarBackend(nombre: 'n8n' | 'polo'): void {
 function montar(): void {
   raiz = createRoot(host as HTMLDivElement);
   act(() => {
-    raiz?.render(<AttachMenu disabled={false} onFile={vi.fn()} />);
+    raiz?.render(<AttachMenu disabled={false} onFile={vi.fn(() => Promise.resolve())} />);
   });
 }
 

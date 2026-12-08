@@ -69,7 +69,7 @@ describe('campo de polo: botones con los iconos de la maqueta', () => {
     usarBackend('polo');
     montar(
       <>
-        <AttachMenu disabled={false} onFile={() => {}} />
+        <AttachMenu disabled={false} onFile={() => Promise.resolve()} />
         <MicButton disabled={false} onClick={() => {}} />
       </>,
     );

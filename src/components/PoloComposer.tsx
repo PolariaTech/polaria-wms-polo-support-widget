@@ -6,6 +6,7 @@ import { useDictado, type DictadoError } from '../hooks/useDictado';
 import { useLimpiezaAlEnviar } from '../hooks/useLimpiezaAlEnviar';
 import { useMediaPicker } from '../hooks/useMediaPicker';
 import { t } from '../i18n';
+import { avisarFallo } from '../lib/avisarFallo';
 import { imagenPegada } from '../lib/imagenPegada';
 import { obtenerEstadoAlertas, quitarAviso, suscribirAlertas } from '../lib/poloAlerts';
 import { AttachMenu } from './AttachMenu';
@@ -125,7 +126,7 @@ function useEnvioCampo({ text, cambiarTexto, media, isSending, onSend, descartar
     const imagen = imagenPegada(evento.clipboardData?.items);
     if (!imagen) return;
     evento.preventDefault();
-    void pickFile(imagen);
+    pickFile(imagen).catch(avisarFallo('[PoloComposer] no se pudo pegar el archivo'));
   };
 
   return { handleSend, handleKeyDown, handleChange, handlePaste };

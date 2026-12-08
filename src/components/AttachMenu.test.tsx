@@ -7,11 +7,11 @@ import { setLocale } from '../i18n';
 let raiz: Root | null = null;
 let host: HTMLDivElement | null = null;
 let destino: HTMLElement = document.body;
-let onFile = vi.fn();
+let onFile = vi.fn(() => Promise.resolve());
 
 beforeEach(() => {
   setLocale('es');
-  onFile = vi.fn();
+  onFile = vi.fn(() => Promise.resolve());
   host = document.createElement('div');
   document.body.appendChild(host);
   destino = host;

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Conversation } from '../types';
 import { confirmDestructiveAction } from '../lib/alerts';
+import { avisarFallo } from '../lib/avisarFallo';
 import { esPolo } from '../lib/backendConfig';
 import { deriveConversationTitle, isRemoteConversationMode } from '../lib/storage';
 import { t, getLocaleTag } from '../i18n';
@@ -116,7 +117,7 @@ function HistoryRow({ conv, title, isActive, estilo, onSelect, onDelete }: Histo
         <p className={estilo.titulo}>{title}</p>
         <p className={estilo.fecha}>{dateStr}</p>
       </button>
-      <button onClick={() => void onDelete(conv.id, title)} aria-label={t('historyDeleteItemAria', { title })} className={estilo.quitar}>
+      <button onClick={() => onDelete(conv.id, title).catch(avisarFallo('[HistoryPanel] no se pudo borrar la conversación'))} aria-label={t('historyDeleteItemAria', { title })} className={estilo.quitar}>
         <TrashIcon />
       </button>
     </div>
@@ -191,7 +192,7 @@ export function HistoryPanel({ conversations, currentConversationId, onSelect, o
       />
 
       {sorted.length > 0 && (
-        <button onClick={() => void handleClearAll()} className={estilo.todo}>
+        <button onClick={() => handleClearAll().catch(avisarFallo('[HistoryPanel] no se pudo borrar el historial'))} className={estilo.todo}>
           {t('historyClearAllButton')}
         </button>
       )}

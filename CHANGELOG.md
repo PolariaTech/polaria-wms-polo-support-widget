@@ -18,8 +18,10 @@ La versión de **producto** Polaria WMS (web + API + BD + este widget) es **2.7.
 ### Changed
 - El asistente se presenta como **Polo** también con el backend `n8n`: encabezado, saludo, «está escribiendo» y título de la página (D86 de la API de Polo). Los nombres internos (`initMateoWidget`, `window.MateoWidget`, `mateo-widget.js`) no cambian.
 - Sesión del host (y cierre del widget): **7 días**, alineado a Polaria WMS.
+- El repositorio y el paquete se llaman `polaria-wms-polo-support-widget` (antes `Widget-react`; D58 de la API de Polo).
 
 ### Fixed
+- Un fallo al adjuntar, pegar, borrar el historial, mostrar el aviso de sesión o abrir un archivo ya no se pierde: queda en la consola, y el archivo que no se puede abrir ofrece «Reintentar».
 - El panel del chat ya no se puede desplazar entero al llevar a la vista un texto para lectores de pantalla de un mensaje (por ejemplo, el prefijo de un error).
 - POL-245: imagen y texto se envían como un solo mensaje de usuario y un solo POST a n8n (`image_caption`). El pie se muestra en la misma burbuja y se conserva en el historial.
 - Con Polo, el texto sin enviar se conserva al minimizar el chat o al abrir el historial; se borra al cerrar, al enviar, al cambiar de conversación o al borrar la activa.
