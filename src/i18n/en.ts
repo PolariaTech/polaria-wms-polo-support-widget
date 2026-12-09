@@ -105,6 +105,9 @@ const en: Record<keyof typeof es, string> = {
 
   webhookAuthError: 'We could not verify your session. Please try again in a few seconds.',
 
+  // streamedSend.ts (texto en español a propósito, decisión del dueño)
+  replyInterrupted: 'No pude terminar de atender tu mensaje. Si estabas confirmando un reporte, pídeme «mis solicitudes» antes de repetirlo: puede que ya haya quedado registrado.',
+
   messageAriaLabel: 'Message',
   confirmReplaceImageTitle: 'Replace attached image',
   confirmReplaceImageText: 'You already have an image ready to send. Selecting another one will discard the current one.',

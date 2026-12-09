@@ -31,6 +31,10 @@ export interface ChatProps {
   media: FooterMedia;
   /** Borrador del campo; vive en App para sobrevivir a minimizar. */
   draftRef: { current: string };
+  /** Texto de la respuesta que llega en streaming (solo la de la conversación visible). */
+  replyInProgress?: { text: string } | null;
+  /** True mientras la herramienta de Polo trabaja (evento `working`), antes o entre fragmentos de texto. */
+  isWorking?: boolean;
 }
 
 export interface LightboxProps {

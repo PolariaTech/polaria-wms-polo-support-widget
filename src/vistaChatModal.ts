@@ -34,8 +34,19 @@ function construirHistorial({ conv, ventana, acciones, draftRef }: Pick<VistaCha
   };
 }
 
+/**
+ * True si la respuesta en curso es de la conversación visible. Sin respuesta en curso no hay
+ * nada que comparar (solo hay un envío a la vez). Se comparan ids resueltos: en embed el id `conv_*` pasa a su UUID remoto al enviar.
+ */
+function isReplyInVisibleConversation(conv: ReturnType<typeof useConversations>, replyConvId: string | null): boolean {
+  if (replyConvId === null) return true;
+  if (conv.currentConversationId === null) return false;
+  return conv.resolveLiveConvId(replyConvId) === conv.resolveLiveConvId(conv.currentConversationId);
+}
+
 /** Arma los cuatro grupos de props que recibe ChatModal a partir del estado del widget. */
 export function construirVistaChatModal({ conv, chat, ventana, acciones, lightboxSrc, setLightboxSrc, draftRef }: VistaChatModalArgs) {
+  const enConversacionVisible = isReplyInVisibleConversation(conv, chat.replyInProgress?.convId ?? null);
   return {
     modal: {
       animateIn: ventana.animateIn,
@@ -60,6 +71,8 @@ export function construirVistaChatModal({ conv, chat, ventana, acciones, lightbo
         onCancel: chat.cancelUpload,
       },
       draftRef,
+      replyInProgress: enConversacionVisible ? chat.replyInProgress : null,
+      isWorking: enConversacionVisible ? chat.isWorking : false,
     },
     lightbox: {
       src: lightboxSrc,

@@ -36,6 +36,8 @@ export interface UseConversationsResult {
   currentConversationId: string | null;
   visibleMessages: Message[];
   ensureConversation: () => string;
+  /** Id vivo de una conversación: el `conv_*` local pasa a su UUID remoto tras el create (embed). */
+  resolveLiveConvId: (convId: string) => string;
   /**
    * Id estable para n8n / Simple Memory.
    * En embed remoto: UUID de `mateo_support.widget_conversacion.id_conversacion`
@@ -486,6 +488,7 @@ export function useConversations(): UseConversationsResult {
     currentConversationId,
     visibleMessages,
     ensureConversation,
+    resolveLiveConvId,
     resolveConversationIdForN8n,
     persistUserMessageForN8n,
     addMessage,

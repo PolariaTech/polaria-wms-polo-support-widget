@@ -12,13 +12,14 @@ interface ZonaMensajesProps {
   isSending: boolean;
   isUploading: boolean;
   esperaLarga: boolean;
+  replyInProgress?: { text: string } | null;
   media: FooterMedia;
   onImageClick: (src: string) => void;
   onAskStep: (prompt: string) => void;
 }
 
 /** Mensajes con la tarjeta de Polo anclada arriba: la tarjeta va fuera de `#messages-container` (solo polo). */
-function ZonaMensajes({ messages, isSending, isUploading, esperaLarga, media, onImageClick, onAskStep }: ZonaMensajesProps) {
+function ZonaMensajes({ messages, isSending, isUploading, esperaLarga, replyInProgress, media, onImageClick, onAskStep }: ZonaMensajesProps) {
   const conTarjeta = esPolo() && (isUploading || esperaLarga);
   return (
     <div className={`relative flex flex-col flex-1 min-h-0 ${conTarjeta ? 'polo-con-tarjeta' : ''}`}>
@@ -27,6 +28,7 @@ function ZonaMensajes({ messages, isSending, isUploading, esperaLarga, media, on
         isSending={isSending}
         isUploading={isUploading}
         esperaLarga={esperaLarga}
+        replyInProgress={replyInProgress}
         onImageClick={onImageClick}
         onAskStep={onAskStep}
       />
@@ -58,6 +60,7 @@ function ConversacionChat(props: ConversacionChatProps) {
         isSending={chat.isSending}
         isUploading={isUploading}
         esperaLarga={esperaLarga}
+        replyInProgress={chat.replyInProgress}
         media={chat.media}
         onImageClick={onOpenLightbox}
         onAskStep={chat.onSend}

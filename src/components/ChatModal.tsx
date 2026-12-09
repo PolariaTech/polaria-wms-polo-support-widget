@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useEsperaLarga } from '../hooks/useEsperaLarga';
 import { esPolo } from '../lib/backendConfig';
 import { msOcultar } from '../lib/movimiento';
 import { usePresencia } from '../hooks/usePresencia';
@@ -11,14 +10,15 @@ import type { ChatModalProps } from './chatModalTipos';
 export function ChatModal({ modal, history, chat, lightbox }: ChatModalProps) {
   const { animateIn, isFullscreen, onMinimize } = modal;
   const { isOpen: historyOpen, onClose: onCloseHistory } = history;
-  const { isSending, media, draftRef } = chat;
+  const { isSending, media, draftRef, isWorking } = chat;
   const { src: lightboxSrc, onClose: onCloseLightbox } = lightbox;
   // Escucha del dictado (solo polo): el encabezado muestra «Escuchando» mientras dura.
   const [escuchando, setEscuchando] = useState(false);
   const polo = esPolo();
   // Subida y espera larga se deciden aquí, una sola vez; la espera es solo de polo.
   const isUploading = isSending && media.selected !== null;
-  const esperaLarga = useEsperaLarga(esPolo() && isSending && !isUploading);
+  // La tarjeta de espera solo aparece con el evento `working` (procesos pesados que anuncia la API).
+  const esperaLarga = polo && isSending && !isUploading && isWorking === true;
   // Con n8n el tiempo de salida es 0: lo que se ve no cambia. Con polo, el historial y el fondo siguen en pantalla mientras se encogen.
   const msSalida = polo ? msOcultar(true) : 0;
   const lateral = usePresencia(isFullscreen && historyOpen, msSalida);

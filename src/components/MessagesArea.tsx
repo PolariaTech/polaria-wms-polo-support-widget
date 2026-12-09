@@ -14,6 +14,8 @@ interface MessagesAreaProps {
   isUploading?: boolean;
   /** Con polo, a partir de 3 s de espera la tarjeta de Polo sustituye a los puntos (la decide ChatModal). */
   esperaLarga?: boolean;
+  /** Texto de la respuesta que aún llega en streaming: se pinta como burbuja de la IA al final de la lista. */
+  replyInProgress?: { text: string } | null;
   onImageClick: (src: string) => void;
   onAskStep?: (prompt: string) => void;
 }
@@ -33,7 +35,15 @@ function buildGreeting(): Message {
  * la columna. Es `relative` para que los textos `sr-only` de los mensajes
  * queden dentro de su scroll y no alarguen el panel.
  */
-export function MessagesArea({ messages, isSending, isUploading, esperaLarga, onImageClick, onAskStep }: MessagesAreaProps) {
+export function MessagesArea({
+  messages,
+  isSending,
+  isUploading,
+  esperaLarga,
+  replyInProgress,
+  onImageClick,
+  onAskStep,
+}: MessagesAreaProps) {
   const { scrollerRef, columnaRef, alDesplazar, irAlFinal } = useSeguirAlFinal(esPolo());
   // Estado inicial perezoso: el saludo se construye una vez por montaje, así
   // `MessageBubble` recibe siempre el mismo objeto `message` para el saludo y su
@@ -43,7 +53,7 @@ export function MessagesArea({ messages, isSending, isUploading, esperaLarga, on
 
   useEffect(() => {
     irAlFinal();
-  }, [messages, isSending, isUploading, esperaLarga, irAlFinal]);
+  }, [messages, isSending, isUploading, esperaLarga, replyInProgress, irAlFinal]);
 
   const polo = esPolo();
   const saludoPolo = polo && messages.length === 0;
@@ -65,7 +75,12 @@ export function MessagesArea({ messages, isSending, isUploading, esperaLarga, on
             askDisabled={isSending}
           />
         ))}
-        {isSending && !isUploading && !esperaLarga && <TypingIndicator />}
+        {replyInProgress && (
+          <div key="reply-in-progress" data-reply-in-progress aria-hidden="true">
+            <MessageBubble message={{ role: 'ai', type: 'text', content: replyInProgress.text, timestamp: 0 }} />
+          </div>
+        )}
+        {isSending && !isUploading && !esperaLarga && !replyInProgress && <TypingIndicator />}
       </div>
     </div>
   );

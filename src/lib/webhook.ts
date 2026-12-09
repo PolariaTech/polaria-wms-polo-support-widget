@@ -210,7 +210,7 @@ export interface N8nReply {
  * También aceptamos arrays de items y objetos tabla; si no hay nada usable,
  * no se le muestra el JSON crudo al usuario.
  */
-function extractReplyText(parsed: unknown): N8nReply {
+export function extractReplyText(parsed: unknown): N8nReply {
   const text = coerceReplyCandidate(parsed);
   if (text && text.trim().length > 0) {
     return { text, isError: false };

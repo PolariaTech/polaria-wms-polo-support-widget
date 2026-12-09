@@ -20,7 +20,13 @@ import {
   type TokenFetcher,
 } from './lib/authToken';
 import { setEmbedRuntimeConfig, resetEmbedRuntimeConfig } from './lib/embedConfig';
-import { esPolo, resetBackendConfig, resolveBackendConfig, setBackendConfig } from './lib/backendConfig';
+import {
+  esPolo,
+  resetBackendConfig,
+  resolveBackendConfig,
+  setBackendConfig,
+  setStreamingPreference,
+} from './lib/backendConfig';
 import { registrarFuentePolo } from './lib/fuentePolo';
 import { closeChatFromHost } from './lib/widgetHostBridge';
 import { setLocale, type Locale } from './i18n';
@@ -62,6 +68,8 @@ export interface InitMateoWidgetOptions {
   webhookUrl?: string;
   /** Alias de `webhookUrl` que ya declara el host del WMS (n8nWebhookUrl). */
   n8nWebhookUrl?: string;
+  /** Si es `false`, el widget no usa streaming aunque el backend sea Polo. Por defecto `true`. */
+  streaming?: boolean;
 }
 
 export interface MateoWidgetHandle {
@@ -128,6 +136,7 @@ export function initMateoWidget(options: InitMateoWidgetOptions): MateoWidgetHan
       import.meta.env.VITE_BACKEND,
     ),
   );
+  setStreamingPreference(options.streaming);
 
   if (esPolo()) {
     registrarFuentePolo();

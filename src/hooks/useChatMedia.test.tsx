@@ -6,7 +6,7 @@ import { uploadMediaFile } from '../lib/archivos';
 import { rememberLocalPreview } from '../lib/archivosLectura';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { sendToN8n } from '../lib/webhook';
-import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from '../lib/backendConfig';
+import { resetBackendConfig, resolveBackendConfig, setBackendConfig, setStreamingPreference } from '../lib/backendConfig';
 import type { SelectedImage, SelectedMedia } from '../types';
 
 vi.mock('../lib/archivos', () => ({ uploadMediaFile: vi.fn() }));
@@ -41,6 +41,7 @@ let host: HTMLDivElement | null = null;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  setStreamingPreference(false);
   vi.stubGlobal('navigator', { onLine: true });
   vi.mocked(uploadToCloudinary).mockResolvedValue('https://cdn.example.com/img.png');
   vi.mocked(uploadMediaFile).mockResolvedValue(KEY);

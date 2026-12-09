@@ -83,7 +83,7 @@
 | 3 | Persona | Escribe un pie opcional y envía | Si ya había un archivo elegido, antes pide confirmar el reemplazo dentro del chat |
 | 4 | Sistema | Pide la firma a la API y sube el archivo directo a S3 | Tarjeta arriba del chat: «Polo is working...», nombre, porcentaje, barra y «×» para cancelar |
 | 5 | Sistema | Muestra el mensaje con el archivo y envía un solo POST con `media_key` | El historial guarda la clave, nunca el archivo local |
-| 6 | Polo | Analiza el archivo y responde | Puntos de espera; pasados 3 s sin respuesta, la tarjeta «Polo is working...» |
+| 6 | Polo | Analiza el archivo y responde | Puntos de espera hasta que llega el texto; la tarjeta «Polo is working...» solo sale si la API anuncia un proceso pesado (evento `working`) |
 
 **Dictar:** el micrófono solo aparece si el navegador tiene reconocimiento de voz (no en Brave).
 

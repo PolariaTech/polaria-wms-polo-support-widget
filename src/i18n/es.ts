@@ -124,6 +124,9 @@ const es = {
   // webhook.ts / authToken.ts (POL-72 — autenticación del canal web)
   webhookAuthError: 'No se pudo verificar tu sesión. Intenta de nuevo en unos segundos.',
 
+  // streamedSend.ts (respuesta cortada a mitad de stream)
+  replyInterrupted: 'No pude terminar de atender tu mensaje. Si estabas confirmando un reporte, pídeme «mis solicitudes» antes de repetirlo: puede que ya haya quedado registrado.',
+
   // InputFooter.tsx (Tanda 4/5 del apéndice)
   messageAriaLabel: 'Mensaje',
   confirmReplaceImageTitle: 'Reemplazar imagen adjunta',

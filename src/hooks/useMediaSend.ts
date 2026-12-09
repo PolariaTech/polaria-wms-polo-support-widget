@@ -10,10 +10,12 @@ import type { Message, MessageType, SelectedMedia } from '../types';
 import { uploadMediaFile } from '../lib/archivos';
 import { rememberLocalPreview } from '../lib/archivosLectura';
 import { buildMediaMessage } from '../lib/mediaMessage';
-import { sendToN8n } from '../lib/webhook';
+import { sendReply, type ReplyContext } from '../lib/sendReply';
 import { t } from '../i18n';
 
 export interface UseMediaSendArgs {
+  /** Contexto de streaming del chat; sin él el envío usa siempre la respuesta completa. */
+  replyContext?: ReplyContext;
   ensureConversation: () => string;
   /** Resuelve el id que n8n debe usar como session key (UUID remoto en embed). */
   resolveConversationIdForN8n: (convId: string) => Promise<string>;
@@ -107,7 +109,7 @@ async function ejecutarEnvio(
     caption: caption || undefined,
     timestamp: sentAt,
   });
-  const reply = await sendToN8n(
+  const reply = await sendReply(
     buildMediaMessage({
       tipo: media.tipo,
       key,
@@ -115,8 +117,11 @@ async function ejecutarEnvio(
       messageId,
       caption: caption || undefined,
     }),
+    convId,
+    ctx.replyContext,
   );
   ctx.addMessage(convId, 'ai', 'text', reply.text, Date.now(), undefined, reply.isError);
+  ctx.replyContext?.clear();
 }
 
 /** Envío de la media seleccionada, con el guard síncrono y el cierre del estado de envío. */
@@ -140,6 +145,7 @@ async function enviarMedia(ctx: ContextoMedia, rawText: string): Promise<void> {
     console.warn('[useMediaSend] no se pudo enviar el archivo:', error);
     ctx.addMessage(capturedConvId, 'ai', 'text', t('webhookConnectionError'), Date.now(), undefined, true);
   } finally {
+    ctx.replyContext?.clear();
     ctx.isSendingRef.current = false;
     ctx.setIsSending(false);
     ctx.setUploadProgress(null);
@@ -152,6 +158,7 @@ export function useMediaSend({
   resolveConversationIdForN8n,
   persistUserMessageForN8n,
   addMessage,
+  replyContext,
 }: UseMediaSendArgs) {
   const [selectedMedia, setSelectedMedia] = useState<SelectedMedia | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -178,10 +185,11 @@ export function useMediaSend({
           setIsSending,
           isSendingRef,
           controllerRef,
+          replyContext,
         },
         rawText,
       ),
-    [selectedMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage],
+    [selectedMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replyContext],
   );
 
   return { selectedMedia, setSelectedMedia, uploadProgress, isSending, cancelUpload, sendMedia };

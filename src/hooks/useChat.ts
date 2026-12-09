@@ -13,13 +13,15 @@
  * POL-291: antes del POST a n8n se persiste el mensaje de usuario y se envía
  * `message_id` = `widget_mensaje.id_mensaje` (estable en reintentos JWT).
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Message, MessageType, SelectedImage, SelectedMedia } from '../types';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { getBackendConfig } from '../lib/backendConfig';
-import { buildImageMessage, buildTextMessage, sendToN8n } from '../lib/webhook';
+import { buildImageMessage, buildTextMessage } from '../lib/webhook';
+import { sendReply, type ReplyContext } from '../lib/sendReply';
 import { t } from '../i18n';
 import { useMediaSend } from './useMediaSend';
+import { useReplyInProgress, type ReplyInProgress } from './useReplyInProgress';
 
 export interface UseChatArgs {
   ensureConversation: () => string;
@@ -56,6 +58,8 @@ export interface UseChatResult {
   setSelectedMedia: (media: SelectedMedia | null) => void;
   uploadProgress: number | null;
   cancelUpload: () => void;
+  replyInProgress: ReplyInProgress | null;
+  isWorking: boolean;
 }
 
 /** Argumentos del hook más el estado y los setters que el envío necesita. */
@@ -66,6 +70,7 @@ interface ContextoChat extends UseChatArgs {
   sendMedia: (rawText: string) => Promise<void>;
   isSendingRef: { current: boolean };
   setIsSending: (valor: boolean) => void;
+  replyContext: ReplyContext;
 }
 
 /** Envío de una imagen: se muestra al instante, se sube a Cloudinary y su URL va al webhook con el pie. */
@@ -115,8 +120,13 @@ async function enviarImagen(
   });
 
   // Un solo POST: image_url + pie en message_text/image_caption (POL-245/291).
-  const imageReply = await sendToN8n(buildImageMessage(imageUrl, n8nConvId, messageId, texto || undefined));
+  const imageReply = await sendReply(
+    buildImageMessage(imageUrl, n8nConvId, messageId, texto || undefined),
+    convId,
+    ctx.replyContext,
+  );
   ctx.addMessage(convId, 'ai', 'text', imageReply.text, Date.now(), undefined, imageReply.isError);
+  ctx.replyContext.clear();
 }
 
 /** Envío de texto: se muestra al instante, se persiste y se envía al webhook. */
@@ -137,8 +147,9 @@ async function enviarTexto(ctx: ContextoChat, convId: string, sentAt: number, te
     content: texto,
     timestamp: sentAt,
   });
-  const reply = await sendToN8n(buildTextMessage(texto, n8nConvId, messageId));
+  const reply = await sendReply(buildTextMessage(texto, n8nConvId, messageId), convId, ctx.replyContext);
   ctx.addMessage(convId, 'ai', 'text', reply.text, Date.now(), undefined, reply.isError);
+  ctx.replyContext.clear();
 }
 
 /** Envío completo: guard síncrono, media en polo, imagen o texto, y cierre del estado de envío. */
@@ -170,6 +181,7 @@ async function enviarMensaje(ctx: ContextoChat, rawText: string): Promise<void> 
     console.warn('[useChat] no se pudo resolver conversation_id / message_id para n8n:', err);
     ctx.addMessage(capturedConvId, 'ai', 'text', t('webhookConnectionError'), Date.now(), undefined, true);
   } finally {
+    ctx.replyContext.clear();
     ctx.isSendingRef.current = false;
     ctx.setIsSending(false);
   }
@@ -189,7 +201,18 @@ export function useChat({
   // renderizó — dos llamadas a `sendMessage` disparadas antes de un re-render
   // (ej. Enter mantenido presionado) verían el mismo `isSending` state stale.
   const isSendingRef = useRef(false);
-  const media = useMediaSend({ ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage });
+  const replyState = useReplyInProgress();
+  const replyContext: ReplyContext = useMemo(
+    () => ({ handlers: replyState.handlers, clear: replyState.clear, drain: replyState.drain }),
+    [replyState.handlers, replyState.clear, replyState.drain],
+  );
+  const media = useMediaSend({
+    ensureConversation,
+    resolveConversationIdForN8n,
+    persistUserMessageForN8n,
+    addMessage,
+    replyContext,
+  });
   const { selectedMedia, sendMedia } = media;
 
   const sendMessage = useCallback(
@@ -207,10 +230,11 @@ export function useChat({
           sendMedia,
           isSendingRef,
           setIsSending,
+          replyContext,
         },
         rawText,
       ),
-    [selectedImage, selectedMedia, sendMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replaceMessage],
+    [selectedImage, selectedMedia, sendMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replaceMessage, replyContext],
   );
 
   return {
@@ -222,5 +246,7 @@ export function useChat({
     setSelectedMedia: media.setSelectedMedia,
     uploadProgress: media.uploadProgress,
     cancelUpload: media.cancelUpload,
+    replyInProgress: replyState.replyInProgress,
+    isWorking: replyState.isWorking,
   };
 }

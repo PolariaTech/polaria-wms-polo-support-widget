@@ -13,6 +13,7 @@ interface Opciones {
   progress?: number | null;
   onCancel?: () => void;
   historialAbierto?: boolean;
+  isWorking?: boolean;
 }
 
 let raiz: Root | null = null;
@@ -51,7 +52,7 @@ function clipDeEjemplo(): SelectedMedia {
   };
 }
 
-function vistaChat({ isSending = false, media = null, progress = null, onCancel = vi.fn(), historialAbierto = false }: Opciones) {
+function vistaChat({ isSending = false, media = null, progress = null, onCancel = vi.fn(), historialAbierto = false, isWorking = false }: Opciones) {
   return (
     <ChatModal
       modal={{ animateIn: true, isFullscreen: false, onToggleFullscreen: vi.fn(), onMinimize: vi.fn(), onClose: vi.fn() }}
@@ -70,6 +71,7 @@ function vistaChat({ isSending = false, media = null, progress = null, onCancel 
         visibleMessages: [],
         draftRef: { current: '' },
         isSending,
+        isWorking,
         selectedImage: null,
         onImageSelected: vi.fn(),
         onImageRemoved: vi.fn(),
@@ -138,27 +140,21 @@ describe('tarjeta de subida con polo', () => {
 });
 
 describe('tarjeta de espera con polo', () => {
-  it('[W-RED-17] espera con polo: a 2999 ms puntos y sin tarjeta; a 3000 ms tarjeta con la planta y sin puntos; al responder desaparece; una segunda espera cuenta desde cero', () => {
+  it('[W-RED-17] espera con polo: sin evento working hay 3 puntos y ninguna tarjeta, aunque pasen 30000 ms; con working la tarjeta con la planta y sin puntos; al terminar no queda nada', () => {
     usarBackend('polo');
     montar({ isSending: true });
     expect(puntos()).toBe(3);
     expect(tarjeta()).toBeNull();
-    avanzar(2999);
+    avanzar(30000);
     expect(puntos()).toBe(3);
     expect(tarjeta()).toBeNull();
-    avanzar(1);
+    montar({ isSending: true, isWorking: true });
     expect(puntos()).toBe(0);
     expect(tarjeta()?.textContent).toContain(t('poloWorking'));
     expect(tarjeta()?.querySelector('img')?.getAttribute('src')).toBe(plantaSvg);
     montar({ isSending: false });
     expect(tarjeta()).toBeNull();
     expect(puntos()).toBe(0);
-    montar({ isSending: true });
-    avanzar(2999);
-    expect(tarjeta()).toBeNull();
-    expect(puntos()).toBe(3);
-    avanzar(1);
-    expect(tarjeta()).not.toBeNull();
   });
 
   it('con el historial compacto abierto no se muestra la tarjeta', () => {
@@ -175,8 +171,7 @@ describe('la tarjeta queda fuera del scroll', () => {
     expect(host?.querySelector('#messages-container')).not.toBeNull();
     expect(tarjeta()).not.toBeNull();
     expect(tarjeta()?.closest('#messages-container')).toBeNull();
-    montar({ isSending: true });
-    avanzar(3000);
+    montar({ isSending: true, isWorking: true });
     expect(tarjeta()).not.toBeNull();
     expect(tarjeta()?.closest('#messages-container')).toBeNull();
   });
