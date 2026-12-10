@@ -112,11 +112,7 @@ export function useConversations(): UseConversationsResult {
   }, []);
 
   const resolveRemoteId = useCallback(async (convId: string): Promise<string> => {
-    const aliased = idAliasRef.current.get(convId);
-    if (aliased) return aliased;
-    const pending = pendingCreatesRef.current.get(convId);
-    if (pending) return pending;
-    return convId;
+    return idAliasRef.current.get(convId) || pendingCreatesRef.current.get(convId) || convId;
   }, []);
 
   const flushMessagesRef = useRef<(localConvId: string) => Promise<void>>(
