@@ -20,7 +20,8 @@ import { t } from '../i18n';
 import { forceRefresh, getValidToken } from './authToken';
 import { speakerClaimsFromToken } from './jwtPayload';
 import { sha256Hex } from './bodyHash';
-import type { MessageType } from '../types';
+import { withCard, withConversationTitle } from './parseCard';
+import type { Card, MessageType } from '../types';
 
 export interface OutgoingMessage {
   message_text: string;
@@ -203,6 +204,8 @@ export interface N8nReply {
   text: string;
   /** `true` si `text` es un mensaje de error nuestro (falla de red/auth/formato inesperado), no una respuesta real de Mateo — para que la burbuja se distinga visualmente (ver MessageBubble.tsx). */
   isError: boolean;
+  card?: Card; // tarjeta opcional; el texto sigue siendo el respaldo
+  conversationTitle?: string; // título local de la conversación, si Polo lo trae (POL-514)
 }
 
 /**
@@ -286,7 +289,7 @@ export async function sendToN8n(message: OutgoingMessage): Promise<N8nReply> {
     const raw = await res.text();
     try {
       const data: unknown = JSON.parse(raw);
-      return extractReplyText(data);
+      return withConversationTitle(withCard(extractReplyText(data), data), data);
     } catch {
       return { text: raw, isError: false };
     }

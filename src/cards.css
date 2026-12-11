@@ -1,0 +1,275 @@
+/* Tarjeta de listado de Polo (spec 015, parte W2): selector de estado y solicitudes agrupadas.
+   Valores tomados de la maqueta specs/014-widget/maquetas/selector-filtro-interactivo.html.
+   Todo cuelga de `.polo`, como polo.css: con n8n no se aplica nada de este archivo. */
+
+.polo .polo-card-list {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.2);
+  color: #f8f8f6;
+}
+
+.polo .polo-card-heading {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px 2px;
+}
+
+.polo .polo-card-filter {
+  position: relative;
+  padding: 2px 6px 0;
+}
+
+.polo .polo-card-filter-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: rgba(248, 248, 246, 0.07);
+  border: 1px solid rgba(248, 248, 246, 0.12);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f8f8f6;
+  transition: background 0.2s;
+}
+
+.polo .polo-card-filter-button:hover {
+  background: rgba(248, 248, 246, 0.11);
+}
+
+.polo .polo-card-filter-button span {
+  color: rgba(248, 248, 246, 0.62);
+  font-weight: 400;
+}
+
+.polo .polo-card-filter-value {
+  color: #f8f8f6;
+  font-weight: 500;
+}
+
+.polo .polo-card-filter-chevron {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: rgba(248, 248, 246, 0.62);
+  transform: rotate(90deg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polo .polo-card-filter-button[aria-expanded='true'] .polo-card-filter-chevron {
+  transform: rotate(-90deg);
+}
+
+.polo .polo-card-menu {
+  margin-top: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #0b1a22;
+  border: 1px solid rgba(248, 248, 246, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: polo-card-abre 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polo .polo-card-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-size: 12.5px;
+  text-align: left;
+  color: #f8f8f6;
+}
+
+.polo .polo-card-option:hover:not([aria-disabled='true']) {
+  background: rgba(248, 248, 246, 0.08);
+}
+
+.polo .polo-card-option-activa {
+  background: rgba(0, 229, 204, 0.1);
+}
+
+.polo .polo-card-option[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.polo .polo-card-option .polo-card-count {
+  margin-left: auto;
+}
+
+.polo .polo-card-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 3px;
+}
+
+.polo .polo-card-group-head .polo-card-count {
+  margin-left: auto;
+}
+
+.polo .polo-card-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(248, 248, 246, 0.46);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Punto y color por rango (la misma paleta que la maqueta). */
+.polo .polo-card-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--polo-card-color);
+}
+
+.polo .polo-card-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--polo-card-color);
+  flex: none;
+}
+
+.polo .polo-card-state[data-rank='1'],
+.polo .polo-card-state[data-rank='2'] {
+  --polo-card-color: #8db4ff;
+}
+
+.polo .polo-card-state[data-rank='3'],
+.polo .polo-card-state[data-rank='4'],
+.polo .polo-card-state[data-rank='9'],
+.polo .polo-card-state[data-rank='10'],
+.polo .polo-card-state[data-rank='11'],
+.polo .polo-card-state[data-rank='12'] {
+  --polo-card-color: #a9b4bc;
+}
+
+.polo .polo-card-state[data-rank='5'] {
+  --polo-card-color: #00d2fa;
+}
+
+.polo .polo-card-state[data-rank='6'] {
+  --polo-card-color: #c9a8ff;
+}
+
+.polo .polo-card-state[data-rank='7'] {
+  --polo-card-color: #f5b94a;
+}
+
+.polo .polo-card-state[data-rank='8'] {
+  --polo-card-color: #00e5cc;
+}
+
+.polo .polo-card-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 14px;
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  color: #f8f8f6;
+  transition: background 0.2s;
+}
+
+.polo .polo-card-row:hover:not([aria-disabled='true']) {
+  background: rgba(248, 248, 246, 0.07);
+}
+
+.polo .polo-card-row[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.polo .polo-card-key {
+  padding-top: 1px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #00e5cc;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* El título completo: sin recortar, con salto de línea. */
+.polo .polo-card-title {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.polo .polo-card-chevron {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: rgba(248, 248, 246, 0.46);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.polo .polo-card-empty,
+.polo .polo-card-more {
+  padding: 10px 10px 8px;
+  font-size: 12.5px;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo :focus-visible.polo-card-filter-button,
+.polo :focus-visible.polo-card-row,
+.polo :focus-visible.polo-card-option {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+@keyframes polo-card-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polo .polo-card-filter-button,
+  .polo .polo-card-filter-chevron,
+  .polo .polo-card-row {
+    transition: none;
+  }
+
+  .polo .polo-card-menu {
+    animation: none;
+  }
+}

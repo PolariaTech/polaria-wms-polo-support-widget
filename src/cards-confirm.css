@@ -1,0 +1,108 @@
+/* Tarjeta de confirmación y franja de solicitud registrada de Polo (spec 015, parte W4).
+   Colores tomados de cards.css y cards-detail.css (acento #00e5cc, texto oscuro #020609).
+   Todo cuelga de `.polo`, como cards.css: con n8n no se aplica nada de este archivo. */
+
+.polo .polo-card-confirm {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 13px 13px;
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.2);
+  color: #f8f8f6;
+}
+
+/* El resumen respeta los saltos de línea que trae la API. */
+.polo .polo-card-confirm-summary {
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Los dos botones van siempre lado a lado, también en pantalla angosta. */
+.polo .polo-card-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.polo .polo-card-confirm-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.polo .polo-card-confirm-register {
+  border: 0;
+  background: #00e5cc;
+  color: #020609;
+}
+
+.polo .polo-card-confirm-correct {
+  border: 1px solid rgba(0, 229, 204, 0.45);
+  background: none;
+  color: #00e5cc;
+}
+
+.polo .polo-card-confirm-actions button:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-card-confirm-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.polo .polo-card-registered {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid rgba(0, 229, 204, 0.3);
+  border-radius: 15px;
+  background: rgba(0, 229, 204, 0.08);
+  color: #f8f8f6;
+}
+
+.polo .polo-card-registered-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  fill: none;
+  stroke: #00e5cc;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.polo .polo-card-registered-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.polo .polo-card-registered-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #00e5cc;
+}
+
+.polo .polo-card-registered-title {
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

@@ -107,6 +107,18 @@ Ver `docs/adr/` para el detalle completo de cada decisión (contexto, alternativ
 - **ADR-0005** — Refs síncronos para las condiciones de carrera de envío
 - **ADR-0006** — Envelope de versión de esquema en `localStorage`
 
+## Tarjetas de mensaje (modo `polo`, spec 015 de la API de Polo)
+
+La API puede devolver, junto al texto, un campo `card` (`list`, `detail`, `confirm`, `registered` o `manual`). El contrato está en `docs/arquitectura/contratos.md` de la API de Polo.
+
+- **Lectura.** `src/lib/parseCard.ts` valida la tarjeta de forma defensiva (`parseCard` y `withCard`): lo que no cumple el contrato se descarta y la persona ve el texto. `webhook.ts` y `streamedSend.ts` la leen del JSON y del evento `done`; un `error` nunca lleva tarjeta.
+- **Almacén.** La tarjeta no se guarda en `Message` ni en `localStorage`: va a `src/lib/cardStore.ts` (en memoria, hasta 100), indexada por la marca de tiempo del mensaje de la IA, y se lee con `useSyncExternalStore` (`src/hooks/useCard.ts`). Al recargar la página se pierde y se ve el texto.
+- **Pintado.** `MessageBubble` elige el componente por `card.type` (`src/components/cards/`: `CardList`, `CardDetail`, `CardConfirm`, `CardRegistered`, `CardManual`) y no pinta la tarjeta si el mensaje es un error. Estilos bajo `.polo .polo-card-*` en `src/cards.css`, `cards-detail.css` y `cards-confirm.css`.
+- **Botones.** Las filas del listado y los botones de la confirmación envían texto fijo con `onAskStep` (la clave, «Sí, regístrala» o «Quiero corregir algo»). Una tarjeta queda con los botones desactivados si hay un mensaje posterior de la persona (`answered`, calculado en `MessagesArea`) o mientras se envía otro (`sending`). El selector «Mostrar» solo filtra en el widget y nunca se desactiva.
+
+- **Tarjeta de manual.** A diferencia de las otras, `manual` no reemplaza el texto: `MessageBubble` pinta el texto de siempre y debajo `CardManual` (fuente y «¿Te sirvió?»). Con `useChat.enviarTexto`, el widget agrega a la tarjeta el `target` (`conversation_id` y `message_id` de ese turno, que no vienen de la API). Un pulgar llama a `POST /feedback` con `src/lib/sendFeedback.ts`: dispara y olvida, solo con backend `polo`, sin reintentos y sin mostrar errores. El paso elegido (`idle`, `up`, `down`, `dismissed`) vive en el estado local del componente.
+- **Título de la conversación.** Si la respuesta trae `conversationTitle` (y no es un error), `useChat` llama `setConversationTitle` y `applyConversationTitle` (`src/lib/conversationTitle.ts`) lo fija como título local; gana el último. Todavía no se guarda en el servidor: en modo embed, al recargar una conversación, vuelve a mandar el título que tenga el WMS hasta que el widget llame a `PATCH /mateo/conversaciones/:id`.
+
 ## Persistencia (`localStorage`)
 
 El historial de conversaciones se guarda bajo la clave `mateo_chat_conversations`, envuelto en `{ schemaVersion, conversations }` (ver ADR-0006). Es una solución **temporal de prototipo**: es local al navegador (no sincroniza entre dispositivos), tiene un límite de tamaño (~5-10MB) y cualquiera con acceso al navegador puede leerlo. Antes de producción con usuarios reales a escala, este historial debería vivir en un backend real asociado al usuario — ver la nota en `src/lib/storage.ts` y el riesgo correspondiente en `docs/SEGURIDAD.md`.

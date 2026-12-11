@@ -122,7 +122,7 @@ function montarChat(persistUserMessageForN8n = vi.fn(async () => REMOTE_MESSAGE_
       resolveConversationIdForN8n: vi.fn(async () => REMOTE_CONV_ID),
       persistUserMessageForN8n,
       addMessage,
-      replaceMessage: vi.fn(),
+      replaceMessage: vi.fn(), setConversationTitle: vi.fn(),
     });
     return null;
   }

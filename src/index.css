@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import './polo.css';
+@import './cards.css';
+@import './cards-detail.css';
+@import './cards-confirm.css';
+@import './cardsManual.css';
 @import './poloCampo.css';
 @import './poloDictado.css';
 @import './poloTarjeta.css';

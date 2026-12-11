@@ -17,7 +17,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Message, MessageType, SelectedImage, SelectedMedia } from '../types';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { getBackendConfig } from '../lib/backendConfig';
-import { buildImageMessage, buildTextMessage } from '../lib/webhook';
+import { setCard } from '../lib/cardStore';
+import { buildImageMessage, buildTextMessage, type N8nReply } from '../lib/webhook';
 import { sendReply, type ReplyContext } from '../lib/sendReply';
 import { t } from '../i18n';
 import { useMediaSend } from './useMediaSend';
@@ -47,6 +48,8 @@ export interface UseChatArgs {
     newType?: MessageType,
     syncRemote?: boolean,
   ) => void;
+  /** Fija el título local de la conversación cuando la respuesta trae `conversationTitle` (POL-514). */
+  setConversationTitle: (convId: string, title: string) => void;
 }
 
 export interface UseChatResult {
@@ -71,6 +74,12 @@ interface ContextoChat extends UseChatArgs {
   isSendingRef: { current: boolean };
   setIsSending: (valor: boolean) => void;
   replyContext: ReplyContext;
+}
+
+/** Si la respuesta (no un error) trae título de conversación, lo fija en la conversación. */
+function applyReplyConversationTitle(ctx: ContextoChat, convId: string, reply: N8nReply): void {
+  if (reply.isError || reply.conversationTitle === undefined) return;
+  ctx.setConversationTitle(convId, reply.conversationTitle);
 }
 
 /** Envío de una imagen: se muestra al instante, se sube a Cloudinary y su URL va al webhook con el pie. */
@@ -126,6 +135,7 @@ async function enviarImagen(
     ctx.replyContext,
   );
   ctx.addMessage(convId, 'ai', 'text', imageReply.text, Date.now(), undefined, imageReply.isError);
+  applyReplyConversationTitle(ctx, convId, imageReply);
   ctx.replyContext.clear();
 }
 
@@ -148,7 +158,15 @@ async function enviarTexto(ctx: ContextoChat, convId: string, sentAt: number, te
     timestamp: sentAt,
   });
   const reply = await sendReply(buildTextMessage(texto, n8nConvId, messageId), convId, ctx.replyContext);
-  ctx.addMessage(convId, 'ai', 'text', reply.text, Date.now(), undefined, reply.isError);
+  const repliedAt = Date.now();
+  if (reply.card?.type === 'manual') {
+    // La tarjeta de manual guarda a qué turno pertenece, para enviar el pulgar a /feedback (T027).
+    setCard(repliedAt, { ...reply.card, target: { conversationId: n8nConvId, messageId } });
+  } else if (reply.card !== undefined) {
+    setCard(repliedAt, reply.card);
+  }
+  ctx.addMessage(convId, 'ai', 'text', reply.text, repliedAt, undefined, reply.isError);
+  applyReplyConversationTitle(ctx, convId, reply);
   ctx.replyContext.clear();
 }
 
@@ -193,6 +211,7 @@ export function useChat({
   persistUserMessageForN8n,
   addMessage,
   replaceMessage,
+  setConversationTitle,
 }: UseChatArgs): UseChatResult {
   const [isSending, setIsSending] = useState(false);
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
@@ -224,6 +243,7 @@ export function useChat({
           persistUserMessageForN8n,
           addMessage,
           replaceMessage,
+          setConversationTitle,
           selectedImage,
           setSelectedImage,
           selectedMedia,
@@ -234,7 +254,7 @@ export function useChat({
         },
         rawText,
       ),
-    [selectedImage, selectedMedia, sendMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replaceMessage, replyContext],
+    [selectedImage, selectedMedia, sendMedia, ensureConversation, resolveConversationIdForN8n, persistUserMessageForN8n, addMessage, replaceMessage, setConversationTitle, replyContext],
   );
 
   return {

@@ -110,6 +110,17 @@ Minimizar, cerrar o abrir el historial compacto apaga el micrófono. En español
 | Dictado sin permiso, sin micrófono, sin nada escuchado u otra falla | Aviso propio de cada caso; lo ya dictado se conserva en el campo |
 | La sesión no se puede verificar, o el navegador ya no tiene espacio para guardar el historial | Tarjeta dentro del chat, que sigue abierto; con el chat cerrado, un globo junto al botón |
 
+## Flujo 2c — Tarjetas con botones, con Polo (`backend: 'polo'`)
+
+**Objetivo:** la persona consulta o registra una solicitud sin escribir las frases de siempre: lee una tarjeta y toca un botón.
+
+1. La persona escribe («mis solicitudes», una clave como `POL-412` o el relato de un problema). La API responde texto y, cuando corresponde, `card`.
+2. Con `list`, el widget agrupa las solicitudes por estado; «Mostrar» filtra por estado sin pedir nada, y tocar una fila envía su clave y Polo responde con la tarjeta `detail` de esa solicitud.
+3. Con `detail`, la persona ve el recorrido por pasos (hecho, actual, pendiente o bloqueado); no tiene botones.
+4. Al crear una solicitud, Polo presenta el resumen en una tarjeta `confirm`: «Registrar» envía «Sí, regístrala» y «Corregir» envía «Quiero corregir algo». Al crearse, aparece la franja `registered` con la clave y el título.
+5. Con una respuesta del manual, el texto se ve como siempre y debajo aparece la fuente con «¿Te sirvió?»: el pulgar arriba solo agradece; el pulgar abajo ofrece «Registrar solicitud» (envía «Quiero registrar una solicitud») o «No, gracias». Cada pulgar se envía a `POST /feedback` sin bloquear el chat.
+6. Una tarjeta con un mensaje posterior de la persona queda con los botones desactivados; si la tarjeta falta o es inválida, se ve el texto.
+
 ## Flujo 3 — Ver, cambiar y eliminar conversaciones del historial
 
 **Objetivo:** el visitante retoma una conversación anterior, o limpia su historial.

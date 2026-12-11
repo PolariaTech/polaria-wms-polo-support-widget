@@ -4,6 +4,9 @@
 
 ## Entidades del dominio
 
+**Tarjeta (`card`)**
+Bloque visual opcional que acompaña a la respuesta de Polo (listado, detalle, confirmación, registrada o manual). El texto de la respuesta sigue existiendo como respaldo. Vive en memoria del widget y no se guarda en el historial. Ver `docs/ARQUITECTURA.md` y el flujo 2c.
+
 **Conversación**
 Un hilo completo de mensajes entre el visitante y Mateo. En standalone se refleja en `Conversation` (`src/types.ts`) y puede espejarse en `localStorage`. En **embed Polaria**, la fuente de verdad es `widget_conversacion` / `widget_mensaje` (UUID); el id temporal `conv_*` solo existe hasta el create remoto.
 Estados: no tiene estados propios — existe desde que se crea (`ensureConversation`) hasta que se elimina explícitamente o se borra todo el historial.

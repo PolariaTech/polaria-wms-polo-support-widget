@@ -81,6 +81,7 @@ function montarChat() {
       persistUserMessageForN8n,
       addMessage,
       replaceMessage,
+      setConversationTitle: vi.fn(),
     });
     return null;
   }

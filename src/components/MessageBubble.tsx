@@ -12,6 +12,13 @@ import { RichBlocks } from './rich/RichMessageContent';
 import { InlineText } from './rich/InlineText';
 import { t } from '../i18n';
 import { esPolo } from '../lib/backendConfig';
+import { useCard } from '../hooks/useCard';
+import { CardList } from './cards/CardList';
+import { CardDetail } from './cards/CardDetail';
+import { CardConfirm } from './cards/CardConfirm';
+import { CardRegistered } from './cards/CardRegistered';
+import { CardManual } from './cards/CardManual';
+import type { Card, CardManual as CardManualData } from '../types';
 
 /** Burbujas de texto: en n8n el estilo de siempre; en Polo, la variante Velo (ver polo.css). */
 const CLASE_PERSONA_N8N =
@@ -29,6 +36,8 @@ interface MessageBubbleProps {
   /** Pregunta de seguimiento desde un paso interactivo. */
   onAskStep?: (prompt: string) => void;
   askDisabled?: boolean;
+  /** Hay una pregunta de seguimiento posterior: las filas de la tarjeta no se pueden elegir. */
+  answered?: boolean;
 }
 
 /** Respuesta con fallo: con polo, un aviso de Polo dentro de la lista (sin alerta); con n8n, la burbuja roja de siempre. */
@@ -91,6 +100,30 @@ function MensajeUsuario({ message, polo, time, onImageClick }: MensajeUsuarioPro
   );
 }
 
+interface TarjetaDeMensajeProps {
+  card: Exclude<Card, CardManualData>;
+  answered: boolean;
+  askDisabled?: boolean;
+  onAskStep?: (prompt: string) => void;
+}
+
+/** La tarjeta de la respuesta: la lista de solicitudes o el detalle de una solicitud. */
+function TarjetaDeMensaje({ card, answered, askDisabled, onAskStep }: TarjetaDeMensajeProps) {
+  if (card.type === 'detail') return <CardDetail card={card} />;
+  if (card.type === 'confirm') {
+    return (
+      <CardConfirm
+        card={card}
+        answered={answered}
+        sending={askDisabled === true}
+        onPick={(message) => onAskStep?.(message)}
+      />
+    );
+  }
+  if (card.type === 'registered') return <CardRegistered card={card} />;
+  return <CardList card={card} answered={answered} sending={askDisabled === true} onPick={(key) => onAskStep?.(key)} />;
+}
+
 interface ContenidoIaProps {
   message: Message;
   rich: ResultadoRico | null;
@@ -133,7 +166,9 @@ export const MessageBubble = memo(function MessageBubble({
   onImageClick,
   onAskStep,
   askDisabled,
+  answered = false,
 }: MessageBubbleProps) {
+  const card = useCard(message.timestamp);
   const timeStr = formatMessageTime(message.timestamp);
   const isUser = message.role === 'user';
   const polo = esPolo();
@@ -150,6 +185,7 @@ export const MessageBubble = memo(function MessageBubble({
 
   const rich =
     !message.isError && message.type === 'text' ? analyzeRichContent(message.content) : null;
+  const tarjeta = message.isError ? undefined : card;
 
   return (
     <div className={polo && timeStr ? 'flex gap-[8px] items-end w-full polo-fila-con-hora' : 'flex gap-[8px] items-end w-full'}>
@@ -165,7 +201,14 @@ export const MessageBubble = memo(function MessageBubble({
           rich?.structured ? 'max-w-[95%] min-w-0 flex-1' : anchoIa
         }`}
       >
-        <ContenidoIa message={message} rich={rich} polo={polo} onAskStep={onAskStep} askDisabled={askDisabled} />
+        {tarjeta && tarjeta.type !== 'manual' ? (
+          <TarjetaDeMensaje card={tarjeta} answered={answered} askDisabled={askDisabled} onAskStep={onAskStep} />
+        ) : (
+          <ContenidoIa message={message} rich={rich} polo={polo} onAskStep={onAskStep} askDisabled={askDisabled} />
+        )}
+        {tarjeta?.type === 'manual' ? (
+          <CardManual card={tarjeta} sending={askDisabled === true} onPick={(texto) => onAskStep?.(texto)} />
+        ) : null}
         {time}
       </div>
     </div>

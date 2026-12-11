@@ -10,6 +10,7 @@ import { getBackendConfig } from './backendConfig';
 import { forceRefresh, getValidToken } from './authToken';
 import { sha256Hex } from './bodyHash';
 import { extractReplyText, withSpeakerClaims, type N8nReply, type OutgoingMessage } from './webhook';
+import { withCard, withConversationTitle } from './parseCard';
 import { INACTIVITY_ERROR_MESSAGE, readSse, type SseEvent } from './sseReader';
 import { t } from '../i18n';
 
@@ -89,7 +90,8 @@ async function postWithAuthRetry(
 async function readJsonReply(res: Response): Promise<N8nReply> {
   const raw = await res.text();
   try {
-    return extractReplyText(JSON.parse(raw) as unknown);
+    const parsed = JSON.parse(raw) as unknown;
+    return withConversationTitle(withCard(extractReplyText(parsed), parsed), parsed);
   } catch {
     return { text: raw, isError: false };
   }
@@ -124,7 +126,10 @@ function applySseEvent(sseEvent: SseEvent, state: StreamState, handlers: StreamH
       handlers.onWorking();
       break;
     case 'done':
-      state.finalReply = replyFromField(sseEvent.data, 'response');
+      state.finalReply = withConversationTitle(
+        withCard(replyFromField(sseEvent.data, 'response'), sseEvent.data),
+        sseEvent.data,
+      );
       break;
     case 'error':
       state.finalReply = replyFromField(sseEvent.data, 'texto');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Message } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { PoloGreeting } from './PoloGreeting';
@@ -24,6 +24,44 @@ interface MessagesAreaProps {
 function buildGreeting(): Message {
   const contenido = esPolo() ? `${t('greetingTitle')}\n${t('greetingQuestion')}` : t('greeting');
   return { role: 'ai', type: 'text', content: contenido, timestamp: 0 };
+}
+
+/** Por cada mensaje, `true` si es de la IA y hay un mensaje del usuario después. Una sola pasada hacia atrás. */
+function marcarRespondidos(messages: Message[]): boolean[] {
+  const respondidos = new Array<boolean>(messages.length).fill(false);
+  let hayUsuarioDespues = false;
+  for (let indice = messages.length - 1; indice >= 0; indice -= 1) {
+    const mensaje = messages[indice];
+    respondidos[indice] = mensaje?.role === 'ai' && hayUsuarioDespues;
+    if (mensaje?.role === 'user') hayUsuarioDespues = true;
+  }
+  return respondidos;
+}
+
+interface ListaDeMensajesProps {
+  messages: Message[];
+  isSending: boolean;
+  onImageClick: (src: string) => void;
+  onAskStep?: (prompt: string) => void;
+}
+
+/** Burbujas de la conversación. Cada respuesta de la IA sabe si ya tiene una pregunta posterior, para desactivar sus filas. */
+function ListaDeMensajes({ messages, isSending, onImageClick, onAskStep }: ListaDeMensajesProps) {
+  const respondidos = useMemo(() => marcarRespondidos(messages), [messages]);
+  return (
+    <>
+      {messages.map((mensaje, indice) => (
+        <MessageBubble
+          key={`${mensaje.timestamp}-${indice}`}
+          message={mensaje}
+          onImageClick={onImageClick}
+          onAskStep={onAskStep}
+          askDisabled={isSending}
+          answered={respondidos[indice] === true}
+        />
+      ))}
+    </>
+  );
 }
 
 /**
@@ -66,15 +104,7 @@ export function MessagesArea({
     <div id="messages-container" ref={scrollerRef} onScroll={alDesplazar} role="log" aria-live="polite" className="relative overflow-y-auto flex-1">
       <div id="messages-column" ref={columnaRef} className={claseColumna}>
         {saludoPolo ? <PoloGreeting /> : <MessageBubble message={greetingMessage} />}
-        {messages.map((m, i) => (
-          <MessageBubble
-            key={`${m.timestamp}-${i}`}
-            message={m}
-            onImageClick={onImageClick}
-            onAskStep={onAskStep}
-            askDisabled={isSending}
-          />
-        ))}
+        <ListaDeMensajes messages={messages} isSending={isSending} onImageClick={onImageClick} onAskStep={onAskStep} />
         {replyInProgress && (
           <div key="reply-in-progress" data-reply-in-progress aria-hidden="true">
             <MessageBubble message={{ role: 'ai', type: 'text', content: replyInProgress.text, timestamp: 0 }} />

@@ -44,3 +44,74 @@ export interface SelectedMedia {
   /** URL blob: del archivo, para mostrarlo al instante. */
   previewUrl: string;
 }
+
+/** Estado de un elemento de una tarjeta: etiqueta visible y orden. */
+export interface CardState {
+  label: string;
+  rank: number;
+}
+
+/** Un elemento de la lista de una tarjeta (una solicitud de Polo). */
+export interface CardItem {
+  key: string;
+  title: string;
+  state: CardState;
+  assignment: string | null;
+  estimate: string | null;
+}
+
+/** Tarjeta de lista: solicitudes con su estado, asignación y estimación. */
+export interface CardList {
+  type: 'list';
+  items: CardItem[];
+  hasMore: boolean;
+  states?: CardState[];
+}
+
+/** Estado de un paso del recorrido: hecho, en curso, pendiente o bloqueado. */
+export type CardStepStatus = 'done' | 'current' | 'pending' | 'blocked';
+
+/** Un paso del recorrido de una solicitud, con su estado. */
+export interface CardStep {
+  label: string;
+  status: CardStepStatus;
+}
+
+/** Tarjeta de detalle: una solicitud con su recorrido por los pasos. */
+export interface CardDetail {
+  type: 'detail';
+  key: string;
+  title: string;
+  createdLabel: string | null;
+  state?: CardState;
+  steps: CardStep[];
+  assignment: string | null;
+  estimate: string | null;
+}
+
+/** Tarjeta de confirmación: el resumen de lo entendido, antes de registrar la solicitud. */
+export interface CardConfirm {
+  type: 'confirm';
+  summary: string;
+}
+
+/** Tarjeta de registro: la solicitud ya quedó creada con su clave y su título. */
+export interface CardRegistered {
+  type: 'registered';
+  key: string;
+  title: string;
+}
+
+/** Tarjeta que acompaña a una respuesta de Polo: la lista, el detalle, la confirmación o el registro. */
+/**
+ * Tarjeta de manual: fuentes de la respuesta y la pregunta «¿Te sirvió?».
+ * `target` lo pone el widget al recibir la respuesta (no viene de la API).
+ */
+export interface CardManual {
+  type: 'manual';
+  sources: string[];
+  feedback: true;
+  target?: { conversationId: string; messageId: string };
+}
+
+export type Card = CardList | CardDetail | CardConfirm | CardRegistered | CardManual;

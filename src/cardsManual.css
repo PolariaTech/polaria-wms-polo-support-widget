@@ -1,0 +1,112 @@
+/* Pie de la respuesta de manual de Polo (spec 015, T027): fuente y «¿Te sirvió?».
+   Colores de cards-confirm.css (acento #00e5cc, texto #f8f8f6).
+   Todo cuelga de `.polo`, como cards.css: con n8n no se aplica nada de este archivo. */
+
+.polo .polo-card-manual {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px 0;
+  color: #f8f8f6;
+}
+
+/* La fuente va pequeña y tenue, como una nota al pie. */
+.polo .polo-card-manual-source {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(248, 248, 246, 0.55);
+  overflow-wrap: anywhere;
+}
+
+.polo .polo-card-manual-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: rgba(248, 248, 246, 0.7);
+}
+
+.polo .polo-card-manual-thumbs {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.polo .polo-card-manual-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 204, 0.45);
+  background: none;
+  color: #00e5cc;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.polo .polo-card-manual-thumb:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-card-manual-thumb:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.polo .polo-card-manual-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: rgba(248, 248, 246, 0.85);
+}
+
+.polo .polo-card-manual-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.polo .polo-card-manual-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.polo .polo-card-manual-actions .polo-card-confirm-register {
+  border: 0;
+  background: #00e5cc;
+  color: #020609;
+}
+
+.polo .polo-card-manual-actions .polo-card-confirm-correct {
+  border: 1px solid rgba(0, 229, 204, 0.45);
+  background: none;
+  color: #00e5cc;
+}
+
+.polo .polo-card-manual-actions button:focus-visible {
+  outline: 2px solid #00e5cc;
+  outline-offset: 2px;
+}
+
+.polo .polo-card-manual-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.polo .polo-card-manual-status {
+  font-size: 12.5px;
+  color: #00e5cc;
+}

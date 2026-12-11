@@ -18,6 +18,7 @@ import {
 } from '../lib/storage';
 import { showStorageQuotaError } from '../lib/alerts';
 import { captionForType, shouldSyncRemote } from '../lib/messageMedia';
+import { applyConversationTitle } from '../lib/conversationTitle';
 
 let quotaWarningShown = false;
 
@@ -68,6 +69,8 @@ export interface UseConversationsResult {
     newType?: MessageType,
     syncRemote?: boolean,
   ) => void;
+  /** Título local de la conversación (POL-514). No se persiste en el servidor. */
+  setConversationTitle: (convId: string, title: string) => void;
   startNewConversation: () => void;
   loadConversation: (id: string) => void;
   deleteConversation: (id: string) => void;
@@ -400,6 +403,14 @@ export function useConversations(): UseConversationsResult {
     [enqueueRemoteMessage, resolveLiveConvId],
   );
 
+  const setConversationTitle = useCallback(
+    (convId: string, title: string) => {
+      const liveId = resolveLiveConvId(convId);
+      setConversations((prev) => applyConversationTitle(prev, liveId, title));
+    },
+    [resolveLiveConvId],
+  );
+
   /**
    * Guarda el mensaje de usuario y devuelve el id para el body de n8n (POL-291).
    * En embed espera el `id_mensaje` de la API; en local genera un id estable.
@@ -489,6 +500,7 @@ export function useConversations(): UseConversationsResult {
     persistUserMessageForN8n,
     addMessage,
     replaceMessage,
+    setConversationTitle,
     startNewConversation,
     loadConversation,
     deleteConversation,

@@ -22,6 +22,7 @@ function App() {
     persistUserMessageForN8n: conv.persistUserMessageForN8n,
     addMessage: conv.addMessage,
     replaceMessage: conv.replaceMessage,
+    setConversationTitle: conv.setConversationTitle,
   });
   // Borrador del campo: vive aquí y no en ChatModal, para sobrevivir a minimizar.
   const draftRef = useRef('');

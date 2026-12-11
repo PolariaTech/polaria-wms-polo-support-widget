@@ -1,0 +1,137 @@
+/* Tarjeta de detalle de Polo (spec 015, parte W3): una solicitud con su recorrido por los pasos.
+   Valores tomados de la maqueta specs/014-widget/maquetas/tarjetas-mensajes-v3.html (clases .dt y .rec).
+   Todo cuelga de `.polo`, como cards.css: con n8n no se aplica nada de este archivo. */
+
+.polo .polo-card-detail {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px 13px 13px;
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.2);
+  color: #f8f8f6;
+}
+
+.polo .polo-card-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.polo .polo-card-detail-created {
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-detail-title {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.polo .polo-card-detail-state {
+  font-size: 12px;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.polo .polo-card-steps li {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  padding-bottom: 7px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(248, 248, 246, 0.46);
+}
+
+.polo .polo-card-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.polo .polo-card-steps li::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 13px;
+  bottom: -4px;
+  width: 1px;
+  background: rgba(248, 248, 246, 0.16);
+}
+
+.polo .polo-card-steps li:last-child::before {
+  display: none;
+}
+
+.polo .polo-card-step-dot {
+  width: 11px;
+  height: 11px;
+  margin-top: 2px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid rgba(248, 248, 246, 0.3);
+  background: #020609;
+}
+
+.polo .polo-card-step-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.polo .polo-card-steps small {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-steps li.is-done {
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-steps li.is-done .polo-card-step-dot {
+  background: #00e5cc;
+  border-color: #00e5cc;
+}
+
+.polo .polo-card-steps li.is-done::before {
+  background: rgba(0, 229, 204, 0.5);
+}
+
+.polo .polo-card-steps li.is-current,
+.polo .polo-card-steps li.is-blocked {
+  color: #f8f8f6;
+  font-weight: 500;
+  padding-bottom: 9px;
+}
+
+.polo .polo-card-steps li.is-current .polo-card-step-dot {
+  background: #00d2fa;
+  border-color: #00d2fa;
+  box-shadow: 0 0 0 3px rgba(0, 210, 250, 0.2);
+}
+
+.polo .polo-card-steps li.is-blocked .polo-card-step-dot {
+  background: #f5b94a;
+  border-color: #f5b94a;
+  box-shadow: 0 0 0 3px rgba(245, 185, 74, 0.2);
+}
+
+.polo .polo-card-steps li.is-blocked .polo-card-step-label {
+  color: #f5b94a;
+}
