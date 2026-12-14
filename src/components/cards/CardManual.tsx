@@ -2,9 +2,14 @@ import { useState } from 'react';
 import type { CardManual as CardManualData } from '../../types';
 import { t } from '../../i18n';
 import { sendFeedback, type FeedbackValue } from '../../lib/sendFeedback';
+import { ManualBody } from './ManualBody';
+import { IconoTarjeta } from './IconoTarjeta';
+import { ICONO_LIBRO, ICONO_MAS, ICONO_PULGAR } from './iconosTarjeta';
 
 interface CardManualProps {
   card: CardManualData;
+  /** Texto de la respuesta: es el cuerpo de la burbuja de manual. */
+  content: string;
   /** Hay un envío en curso: el botón de registrar no se puede usar. */
   sending: boolean;
   /** Ya hay un mensaje posterior de la persona: la oferta queda desactivada. */
@@ -15,58 +20,67 @@ interface CardManualProps {
 /** Paso de la tarjeta: sin elegir, pulgar arriba, pulgar abajo (con la oferta) o oferta descartada. */
 type PasoManual = 'idle' | FeedbackValue | 'dismissed';
 
-/** Pulgar con SVG inline; el de abajo es el mismo trazo girado 180 grados. */
-function IconoPulgar({ abajo }: { abajo: boolean }) {
+/** Texto de la fuente: «Manual · nombre», con las fuentes unidas por coma; sin fuentes no hay línea. */
+function textoFuentes(sources: string[]): string | null {
+  return sources.length > 0 ? t('cardManualSource', { names: sources.join(', ') }) : null;
+}
+
+/** Texto de la fila de satisfacción según el paso. */
+function textoSatisfaccion(paso: PasoManual): string {
+  if (paso === 'up') return t('cardManualThanksUp');
+  if (paso === 'down' || paso === 'dismissed') return t('cardManualThanks');
+  return t('cardManualHelpful');
+}
+
+interface PulgarProps {
+  abajo: boolean;
+  elegido: boolean;
+  bloqueado: boolean;
+  etiqueta: string;
+  onClick: () => void;
+}
+
+/** Un pulgar: el elegido lleva la clase `elegido` y, si es de abajo, el color ámbar. */
+function Pulgar({ abajo, elegido, bloqueado, etiqueta, onClick }: PulgarProps) {
+  const clases = ['polo-card-manual-thumb', abajo ? 'polo-card-manual-thumb-abajo' : '', elegido ? 'elegido' : '']
+    .filter((clase) => clase !== '')
+    .join(' ');
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.3 7.2A2 2 0 0 1 17.2 21H7"
-        transform={abajo ? 'rotate(180 12 12)' : undefined}
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <button type="button" className={clases} aria-label={etiqueta} title={etiqueta} disabled={bloqueado} onClick={onClick}>
+      <IconoTarjeta trazos={ICONO_PULGAR} tamano={16} girado={abajo} />
+    </button>
   );
 }
 
-/** Texto de la fuente: una sola fuente o varias unidas por coma; sin fuentes no hay línea. */
-function textoFuentes(sources: string[]): string | null {
-  if (sources.length === 0) return null;
-  const clave = sources.length === 1 ? 'cardManualSource' : 'cardManualSources';
-  return t(clave, { names: sources.join(', ') });
-}
-
-interface PulgaresProps {
-  bloqueados: boolean;
+interface FilaSatisfaccionProps {
+  paso: PasoManual;
   onElegir: (valor: FeedbackValue) => void;
 }
 
-/** Los dos pulgares; quedan deshabilitados en cuanto se elige uno. */
-function Pulgares({ bloqueados, onElegir }: PulgaresProps) {
+/** Texto de satisfacción a la izquierda y los dos pulgares a la derecha; quedan bloqueados al elegir uno. */
+function FilaSatisfaccion({ paso, onElegir }: FilaSatisfaccionProps) {
+  const bloqueados = paso !== 'idle';
   return (
-    <div className="polo-card-manual-thumbs">
-      <button
-        type="button"
-        className="polo-card-manual-thumb"
-        aria-label={t('cardManualYes')}
-        title={t('cardManualYes')}
-        disabled={bloqueados}
-        onClick={() => onElegir('up')}
-      >
-        <IconoPulgar abajo={false} />
-      </button>
-      <button
-        type="button"
-        className="polo-card-manual-thumb"
-        aria-label={t('cardManualNo')}
-        title={t('cardManualNo')}
-        disabled={bloqueados}
-        onClick={() => onElegir('down')}
-      >
-        <IconoPulgar abajo />
-      </button>
+    <div className="polo-card-manual-ask">
+      <p role="status" className="polo-card-manual-ask-text">
+        {textoSatisfaccion(paso)}
+      </p>
+      <div className="polo-card-manual-thumbs">
+        <Pulgar
+          abajo={false}
+          elegido={paso === 'up'}
+          bloqueado={bloqueados}
+          etiqueta={t('cardManualYes')}
+          onClick={() => onElegir('up')}
+        />
+        <Pulgar
+          abajo
+          elegido={paso === 'down' || paso === 'dismissed'}
+          bloqueado={bloqueados}
+          etiqueta={t('cardManualNo')}
+          onClick={() => onElegir('down')}
+        />
+      </div>
     </div>
   );
 }
@@ -78,13 +92,15 @@ interface OfertaProps {
   onDescartar: () => void;
 }
 
-/** Oferta tras un pulgar abajo: registrar una solicitud o cerrar con las gracias. */
+/** Segunda burbuja tras un pulgar abajo: registrar una solicitud o cerrar con las gracias. */
 function Oferta({ answered, sending, onRegistrar, onDescartar }: OfertaProps) {
   return (
     <div className="polo-card-manual-offer">
-      <p>{t('cardManualOffer')}</p>
-      <div className="polo-card-manual-actions">
+      <p className="polo-card-manual-offer-text">{t('cardManualOffer')}</p>
+      <div className="polo-card-sep" aria-hidden="true" />
+      <div className="polo-card-actions">
         <button type="button" className="polo-card-confirm-register" disabled={answered || sending} onClick={onRegistrar}>
+          <IconoTarjeta trazos={ICONO_MAS} tamano={14} />
           {t('cardManualRegister')}
         </button>
         <button type="button" className="polo-card-confirm-correct" disabled={answered} onClick={onDescartar}>
@@ -96,10 +112,10 @@ function Oferta({ answered, sending, onRegistrar, onDescartar }: OfertaProps) {
 }
 
 /**
- * Pie de una respuesta de manual: la fuente y «¿Te sirvió?». El pulgar se envía sin bloquear
- * el chat; un pulgar abajo ofrece registrar una solicitud. Solo guarda el paso elegido.
+ * Respuesta de manual: una burbuja con el cuerpo, la fuente y «¿Te sirvió?». El pulgar se envía sin
+ * bloquear el chat; un pulgar abajo ofrece registrar una solicitud en otra burbuja. Solo guarda el paso.
  */
-export function CardManual({ card, sending, answered, onPick }: CardManualProps) {
+export function CardManual({ card, content, sending, answered, onPick }: CardManualProps) {
   const [paso, setPaso] = useState<PasoManual>('idle');
   const fuentes = textoFuentes(card.sources);
 
@@ -110,11 +126,16 @@ export function CardManual({ card, sending, answered, onPick }: CardManualProps)
   }
 
   return (
-    <div role="group" aria-label={t('cardManualHelpful')} className="polo-card-manual">
-      {fuentes ? <p className="polo-card-manual-source">{fuentes}</p> : null}
-      <div className="polo-card-manual-ask">
-        <p>{t('cardManualHelpful')}</p>
-        <Pulgares bloqueados={paso !== 'idle'} onElegir={elegirPulgar} />
+    <div className="polo-card-manual-stack">
+      <div role="group" aria-label={t('cardManualHelpful')} className="polo-card-manual">
+        <ManualBody content={content} />
+        {fuentes ? (
+          <p className="polo-card-manual-source">
+            <IconoTarjeta trazos={ICONO_LIBRO} tamano={14} />
+            <span>{fuentes}</span>
+          </p>
+        ) : null}
+        <FilaSatisfaccion paso={paso} onElegir={elegirPulgar} />
       </div>
       {paso === 'down' ? (
         <Oferta
@@ -123,11 +144,6 @@ export function CardManual({ card, sending, answered, onPick }: CardManualProps)
           onRegistrar={() => onPick(t('cardManualRegisterMessage'))}
           onDescartar={() => setPaso('dismissed')}
         />
-      ) : null}
-      {paso === 'up' || paso === 'dismissed' ? (
-        <p role="status" className="polo-card-manual-status">
-          {t('cardManualThanks')}
-        </p>
       ) : null}
     </div>
   );

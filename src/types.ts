@@ -93,6 +93,8 @@ export interface CardDetail {
 export interface CardConfirm {
   type: 'confirm';
   summary: string;
+  /** Título de la solicitud por confirmar; opcional: si falta, la tarjeta vale igual sin él. */
+  title?: string;
 }
 
 /** Tarjeta de registro: la solicitud ya quedó creada con su clave y su título. */

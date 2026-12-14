@@ -54,7 +54,7 @@ describe('MessageBubble with a confirm or registered card', () => {
   it('shows the confirm card instead of the text bubble', () => {
     setCard(MARCA_TIEMPO, CONFIRMAR);
     montar(respuestaDeIa());
-    expect(host?.textContent).toContain('Confirma tu solicitud');
+    expect(host?.textContent).toContain('Esto es lo que entendí');
     expect(host?.textContent).not.toContain(TEXTO_RESPUESTA);
     expect(botonConTexto('Registrar')).toBeDefined();
   });
@@ -81,7 +81,7 @@ describe('MessageBubble with a confirm or registered card', () => {
     setCard(MARCA_TIEMPO, CONFIRMAR);
     montar(respuestaDeIa({ isError: true, content: 'No pudimos responder ahora' }));
     expect(host?.textContent).toContain('No pudimos responder ahora');
-    expect(host?.textContent).not.toContain('Confirma tu solicitud');
+    expect(host?.textContent).not.toContain('Esto es lo que entendí');
     expect(botonConTexto('Registrar')).toBeUndefined();
   });
 

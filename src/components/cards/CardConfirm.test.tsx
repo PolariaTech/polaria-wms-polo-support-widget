@@ -33,9 +33,9 @@ interface OpcionesMontaje {
   onPick?: (message: string) => void;
 }
 
-function montar({ answered = false, sending = false, onPick = vi.fn() }: OpcionesMontaje = {}): void {
+function montar({ answered = false, sending = false, onPick = vi.fn() }: OpcionesMontaje = {}, card = TARJETA): void {
   act(() => {
-    raiz?.render(<CardConfirm card={TARJETA} answered={answered} sending={sending} onPick={onPick} />);
+    raiz?.render(<CardConfirm card={card} answered={answered} sending={sending} onPick={onPick} />);
   });
 }
 
@@ -55,7 +55,7 @@ describe('CardConfirm', () => {
   it('shows the summary and the two buttons inside a labeled group', () => {
     montar();
     const grupo = host?.querySelector('[role="group"]');
-    expect(grupo?.getAttribute('aria-label')).toBe('Confirma tu solicitud');
+    expect(grupo?.getAttribute('aria-label')).toBe('Esto es lo que entendí');
     expect(host?.textContent).toContain('Pallet dañado en recepción');
     expect(botonConTexto('Registrar')).toBeDefined();
     expect(botonConTexto('Corregir')).toBeDefined();
@@ -78,6 +78,9 @@ describe('CardConfirm', () => {
     expect(onPick).toHaveBeenCalledWith('Quiero corregir algo');
   });
 
+});
+
+describe('CardConfirm: bloqueo y estado', () => {
   it('disables both buttons and ignores clicks when answered', () => {
     const onPick = vi.fn();
     montar({ answered: true, onPick });
@@ -105,5 +108,21 @@ describe('CardConfirm', () => {
     expect(onPick).toHaveBeenCalledTimes(2);
     expect(botonConTexto('Registrar')?.disabled).toBe(false);
     expect(botonConTexto('Corregir')?.disabled).toBe(false);
+  });
+});
+
+describe('CardConfirm: título opcional', () => {
+  it('shows the title on its own line after the heading Esto es lo que entendí', () => {
+    montar({}, { type: 'confirm', summary: RESUMEN, title: 'Pallet dañado en recepción' });
+    expect(host?.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Esto es lo que entendí');
+    expect(host?.querySelector('.polo-card-confirm-title')?.textContent).toBe('Pallet dañado en recepción');
+  });
+
+  it('leaves no empty element when the card has no title', () => {
+    montar();
+    const parrafos = Array.from(host?.querySelectorAll('p') ?? []);
+    expect(parrafos.length).toBeGreaterThan(0);
+    expect(parrafos.every((parrafo) => (parrafo.textContent ?? '').trim() !== '')).toBe(true);
+    expect(host?.querySelector('.polo-card-confirm-title')).toBeNull();
   });
 });

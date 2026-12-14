@@ -12,6 +12,7 @@ vi.mock('../../lib/sendFeedback', () => ({
 
 const DESTINO = { conversationId: 'conv-de-prueba', messageId: 'msg-de-prueba' };
 const TARJETA: CardManualData = { type: 'manual', sources: ['Guía de pedidos'], feedback: true, target: DESTINO };
+const CONTENIDO = 'Texto de la respuesta de prueba.';
 
 let raiz: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -43,7 +44,7 @@ interface OpcionesMontaje {
 
 function montar({ card = TARJETA, sending = false, answered = false, onPick = vi.fn() }: OpcionesMontaje = {}): void {
   act(() => {
-    raiz?.render(<CardManual card={card} sending={sending} answered={answered} onPick={onPick} />);
+    raiz?.render(<CardManual card={card} content={CONTENIDO} sending={sending} answered={answered} onPick={onPick} />);
   });
 }
 
@@ -65,6 +66,11 @@ function clicEn(boton: HTMLButtonElement | undefined): void {
   });
 }
 
+/** Texto de la fila de satisfacción, el que cambia según el paso. */
+function textoDeEstado(): string | null | undefined {
+  return host?.querySelector('[role="status"]')?.textContent;
+}
+
 function pulgarArriba(): HTMLButtonElement | undefined {
   return botonConEtiqueta('Sí me sirvió');
 }
@@ -74,14 +80,14 @@ function pulgarAbajo(): HTMLButtonElement | undefined {
 }
 
 describe('CardManual: fuentes y pregunta', () => {
-  it('shows the single source with the word Fuente', () => {
+  it('shows the single source with the word Manual', () => {
     montar();
-    expect(host?.textContent).toContain('Fuente: Guía de pedidos');
+    expect(host?.textContent).toContain('Manual · Guía de pedidos');
   });
 
-  it('shows several sources joined with a comma under the word Fuentes', () => {
+  it('shows several sources joined with a comma after the word Manual', () => {
     montar({ card: { type: 'manual', sources: ['Guía de pedidos', 'Manual de cuenta'], feedback: true } });
-    expect(host?.textContent).toContain('Fuentes: Guía de pedidos, Manual de cuenta');
+    expect(host?.textContent).toContain('Manual · Guía de pedidos, Manual de cuenta');
   });
 
   it('shows the question but no source line when there are no sources', () => {
@@ -97,7 +103,7 @@ describe('CardManual: pulgar arriba y abajo', () => {
     clicEn(pulgarArriba());
     expect(sendFeedback).toHaveBeenCalledTimes(1);
     expect(sendFeedback).toHaveBeenCalledWith(DESTINO, 'up');
-    expect(host?.textContent).toContain('¡Gracias por avisar!');
+    expect(textoDeEstado()).toBe('Gracias');
     expect(host?.textContent).not.toContain('Registrar solicitud');
     expect(host?.textContent).not.toContain('No, gracias');
   });
@@ -126,9 +132,12 @@ describe('CardManual: pulgar arriba y abajo', () => {
     clicEn(botonConTexto('No, gracias'));
     expect(botonConTexto('Registrar solicitud')).toBeUndefined();
     expect(botonConTexto('No, gracias')).toBeUndefined();
-    expect(host?.textContent).toContain('¡Gracias por avisar!');
+    expect(textoDeEstado()).toBe('Gracias por avisar');
   });
 
+});
+
+describe('CardManual: botones y envío', () => {
   it('disables Registrar solicitud while sending', () => {
     montar({ sending: true });
     clicEn(pulgarAbajo());
@@ -149,7 +158,7 @@ describe('CardManual: pulgar arriba y abajo', () => {
     montar({ card: { type: 'manual', sources: ['Guía de pedidos'], feedback: true } });
     clicEn(pulgarArriba());
     expect(sendFeedback).not.toHaveBeenCalled();
-    expect(host?.textContent).toContain('¡Gracias por avisar!');
+    expect(textoDeEstado()).toBe('Gracias');
   });
 
   it('shows no error when sendFeedback rejects', async () => {
@@ -191,5 +200,24 @@ describe('CardManual: respuesta ya contestada', () => {
     expect(sendFeedback).toHaveBeenCalledTimes(1);
     expect(sendFeedback).toHaveBeenCalledWith(DESTINO, 'up');
     expect(onPick).not.toHaveBeenCalled();
+  });
+});
+
+describe('CardManual: pulgar elegido, texto de satisfacción y oferta fuera de la burbuja', () => {
+  it('thumbs down marks its thumb as elegido, shows Gracias por avisar and keeps the offer outside the main bubble', () => {
+    montar();
+    clicEn(pulgarAbajo());
+    expect(pulgarAbajo()?.classList.contains('elegido')).toBe(true);
+    expect(textoDeEstado()).toBe('Gracias por avisar');
+    expect(host?.querySelector('.polo-card-manual-offer')).not.toBeNull();
+    expect(host?.querySelector('.polo-card-manual .polo-card-manual-offer')).toBeNull();
+  });
+
+  it('thumbs up shows only Gracias, marks its thumb as elegido and shows no offer', () => {
+    montar();
+    clicEn(pulgarArriba());
+    expect(pulgarArriba()?.classList.contains('elegido')).toBe(true);
+    expect(textoDeEstado()).toBe('Gracias');
+    expect(host?.querySelector('.polo-card-manual-offer')).toBeNull();
   });
 });

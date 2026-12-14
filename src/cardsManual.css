@@ -1,52 +1,155 @@
-/* Pie de la respuesta de manual de Polo (spec 015, T027): fuente y «¿Te sirvió?».
-   Colores de cards-confirm.css (acento #00e5cc, texto #f8f8f6).
+/* Respuesta de manual de Polo (maqueta aprobada, POL-514): burbuja única con el cuerpo, la fuente y la
+   satisfacción, y la oferta en una segunda burbuja debajo. Colores de cards-confirm.css.
    Todo cuelga de `.polo`, como cards.css: con n8n no se aplica nada de este archivo. */
+
+.polo .polo-card-manual-stack {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .polo .polo-card-manual {
   width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 2px 2px 0;
+  gap: 10px;
+  padding: 12px 13px 11px;
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.2);
   color: #f8f8f6;
 }
 
-/* La fuente va pequeña y tenue, como una nota al pie. */
-.polo .polo-card-manual-source {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: rgba(248, 248, 246, 0.55);
+.polo .polo-card-manual-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.polo .polo-card-manual-text {
+  font-size: 13px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.polo .polo-card-manual-text-lead {
+  font-weight: 500;
+}
+
+.polo .polo-card-manual-steps,
+.polo .polo-card-manual-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.polo .polo-card-manual-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.polo .polo-card-manual-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: rgba(0, 229, 204, 0.14);
+  color: #00e5cc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.polo .polo-card-manual-step-text {
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.polo .polo-card-manual-step-detail {
+  display: block;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-manual-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: #00e5cc;
+}
+
+/* La fuente, con separador y libro teal. */
+.polo .polo-card-manual-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(248, 248, 246, 0.09);
+  font-size: 12px;
+  color: rgba(248, 248, 246, 0.62);
+  overflow-wrap: anywhere;
+}
+
+.polo .polo-card-manual-source svg {
+  flex: none;
+  color: #00e5cc;
 }
 
 .polo .polo-card-manual-ask {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  color: rgba(248, 248, 246, 0.7);
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(248, 248, 246, 0.62);
+}
+
+.polo .polo-card-manual-ask-text {
+  margin-right: auto;
 }
 
 .polo .polo-card-manual-thumbs {
   display: flex;
+  flex: none;
   gap: 6px;
-  flex-shrink: 0;
 }
 
 .polo .polo-card-manual-thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 229, 204, 0.45);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
   background: none;
-  color: #00e5cc;
+  color: rgba(248, 248, 246, 0.62);
   cursor: pointer;
   transition: opacity 0.15s ease;
+}
+
+.polo .polo-card-manual-thumb.elegido {
+  background: rgba(0, 229, 204, 0.16);
+  color: #00e5cc;
+}
+
+.polo .polo-card-manual-thumb-abajo.elegido {
+  background: rgba(245, 185, 74, 0.16);
+  color: #f5b94a;
 }
 
 .polo .polo-card-manual-thumb:focus-visible {
@@ -59,54 +162,24 @@
   cursor: default;
 }
 
+/* El pulgar elegido no se atenúa aunque los demás queden bloqueados. */
+.polo .polo-card-manual-thumb.elegido:disabled {
+  opacity: 1;
+}
+
+/* Oferta: segunda burbuja debajo de la respuesta, solo tras un pulgar abajo. */
 .polo .polo-card-manual-offer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 12.5px;
-  color: rgba(248, 248, 246, 0.85);
+  gap: 10px;
+  padding: 12px 13px 11px;
+  border-radius: 15px;
+  background: rgba(248, 248, 246, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.2);
+  color: #f8f8f6;
 }
 
-.polo .polo-card-manual-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.polo .polo-card-manual-actions button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
+.polo .polo-card-manual-offer-text {
   font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.polo .polo-card-manual-actions .polo-card-confirm-register {
-  border: 0;
-  background: #00e5cc;
-  color: #020609;
-}
-
-.polo .polo-card-manual-actions .polo-card-confirm-correct {
-  border: 1px solid rgba(0, 229, 204, 0.45);
-  background: none;
-  color: #00e5cc;
-}
-
-.polo .polo-card-manual-actions button:focus-visible {
-  outline: 2px solid #00e5cc;
-  outline-offset: 2px;
-}
-
-.polo .polo-card-manual-actions button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.polo .polo-card-manual-status {
-  font-size: 12.5px;
-  color: #00e5cc;
+  line-height: 1.5;
 }

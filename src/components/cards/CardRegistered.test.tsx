@@ -51,4 +51,13 @@ describe('CardRegistered', () => {
     montar();
     expect(host?.querySelectorAll('button')).toHaveLength(0);
   });
+
+  it('shows the reporting question outside the registered box, with the key on its own line', () => {
+    montar();
+    const caja = host?.querySelector('.polo-card-registered');
+    expect(caja).not.toBeNull();
+    expect(host?.textContent).toContain('¿Quieres reportar algo más?');
+    expect(caja?.textContent).not.toContain('¿Quieres reportar algo más?');
+    expect(host?.querySelector('.polo-card-key')?.parentElement?.textContent?.trim()).toBe('POL-520');
+  });
 });

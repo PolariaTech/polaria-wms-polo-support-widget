@@ -201,14 +201,19 @@ export const MessageBubble = memo(function MessageBubble({
           rich?.structured ? 'max-w-[95%] min-w-0 flex-1' : anchoIa
         }`}
       >
-        {tarjeta && tarjeta.type !== 'manual' ? (
+        {tarjeta?.type === 'manual' ? (
+          <CardManual
+            card={tarjeta}
+            content={message.content}
+            answered={answered}
+            sending={askDisabled === true}
+            onPick={(texto) => onAskStep?.(texto)}
+          />
+        ) : tarjeta ? (
           <TarjetaDeMensaje card={tarjeta} answered={answered} askDisabled={askDisabled} onAskStep={onAskStep} />
         ) : (
           <ContenidoIa message={message} rich={rich} polo={polo} onAskStep={onAskStep} askDisabled={askDisabled} />
         )}
-        {tarjeta?.type === 'manual' ? (
-          <CardManual card={tarjeta} answered={answered} sending={askDisabled === true} onPick={(texto) => onAskStep?.(texto)} />
-        ) : null}
         {time}
       </div>
     </div>

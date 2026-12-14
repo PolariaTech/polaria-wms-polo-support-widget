@@ -1,5 +1,7 @@
 import type { CardConfirm as CardConfirmData } from '../../types';
 import { t } from '../../i18n';
+import { IconoTarjeta } from './IconoTarjeta';
+import { ICONO_CHECK, ICONO_EDITAR } from './iconosTarjeta';
 
 interface CardConfirmProps {
   card: CardConfirmData;
@@ -16,15 +18,18 @@ export function CardConfirm({ card, answered, sending, onPick }: CardConfirmProp
   const titulo = t('cardConfirmTitle');
   return (
     <div role="group" aria-label={titulo} className="polo-card-confirm">
-      <p className="polo-card-heading">{titulo}</p>
+      <p className="polo-card-confirm-label">{titulo}</p>
+      {card.title ? <p className="polo-card-confirm-title">{card.title}</p> : null}
       <p className="polo-card-confirm-summary">{card.summary}</p>
-      <div className="polo-card-confirm-actions">
+      <div className="polo-card-sep" aria-hidden="true" />
+      <div className="polo-card-actions">
         <button
           type="button"
           className="polo-card-confirm-register"
           disabled={bloqueada}
           onClick={() => onPick(t('cardConfirmRegisterMessage'))}
         >
+          <IconoTarjeta trazos={ICONO_CHECK} tamano={14} />
           {t('cardConfirmRegister')}
         </button>
         <button
@@ -33,6 +38,7 @@ export function CardConfirm({ card, answered, sending, onPick }: CardConfirmProp
           disabled={bloqueada}
           onClick={() => onPick(t('cardConfirmCorrectMessage'))}
         >
+          <IconoTarjeta trazos={ICONO_EDITAR} tamano={14} />
           {t('cardConfirmCorrect')}
         </button>
       </div>

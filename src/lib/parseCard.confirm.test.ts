@@ -54,3 +54,15 @@ describe('parseCard unknown type', () => {
     expect(parseCard({ type: 'approved', summary: 'Pallet dañado en recepción' })).toBeUndefined();
   });
 });
+
+describe('parseCard confirm con título', () => {
+  const TITULO = 'Pallet dañado en recepción';
+
+  it('[N-CARD-24] keeps a valid title and drops an empty, blank or non-text title without rejecting the card', () => {
+    expect(parseCard({ ...CONFIRM, title: TITULO })).toEqual({ ...CONFIRM, title: TITULO });
+    for (const titulo of ['', '   ', 42]) {
+      expect(parseCard({ ...CONFIRM, title: titulo })).toEqual(CONFIRM);
+      expect(parseCard({ ...CONFIRM, title: titulo })).not.toHaveProperty('title');
+    }
+  });
+});

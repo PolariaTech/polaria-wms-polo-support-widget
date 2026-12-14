@@ -128,7 +128,8 @@ function parseDetail(value: Record<string, unknown>): CardDetail | undefined {
 /** Tarjeta de confirmación: el resumen se guarda tal cual llegó, con sus saltos de línea. */
 function parseConfirm(value: Record<string, unknown>): CardConfirm | undefined {
   if (!isNonEmptyString(value.summary)) return undefined;
-  return { type: 'confirm', summary: value.summary };
+  const confirm: CardConfirm = { type: 'confirm', summary: value.summary };
+  return isNonEmptyString(value.title) ? { ...confirm, title: value.title } : confirm;
 }
 
 /** Tarjeta de registro: clave y título de la solicitud ya creada. */
