@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Conversation } from '../../types';
 import type { ConversationRepository } from '../../lib/storage';
-import { applyConversationTitle } from '../../lib/conversationTitle';
+import { applyConversationTitle, revertConversationTitle } from '../../lib/conversationTitle';
 import { isRemoteConversationId } from './remoteIds';
 
 interface ConversationTitleArgs {
@@ -18,9 +18,21 @@ interface ConversationTitleResult {
   setConversationTitle: (convId: string, title: string) => void;
 }
 
+async function guardarTituloRemoto(
+  repo: ConversationRepository,
+  resolveRemoteId: (convId: string) => Promise<string>,
+  convId: string,
+  title: string,
+): Promise<void> {
+  const remoteId = await resolveRemoteId(convId);
+  if (isRemoteConversationId(remoteId)) await repo.rename?.(remoteId, title);
+}
+
 /**
  * Título de una conversación (POL-514): cambia el estado local y, con historial remoto,
- * lo guarda en el servidor. Un fallo al guardar solo avisa en consola.
+ * lo guarda en el servidor. Si el guardado falla, reintenta una vez de inmediato. Si el
+ * segundo intento también falla, restaura el título anterior (solo si la conversación
+ * todavía tiene el título que se intentó guardar) y avisa una sola vez en consola.
  */
 export function useConversationTitle(args: ConversationTitleArgs): ConversationTitleResult {
   const {
@@ -35,16 +47,20 @@ export function useConversationTitle(args: ConversationTitleArgs): ConversationT
   const setConversationTitle = useCallback(
     (convId: string, title: string) => {
       const liveId = resolveLiveConvId(convId);
-      const currentTitle = conversationsRef.current.find(
-        (conversation) => conversation.id === liveId,
-      )?.title;
+      const previousTitle =
+        conversationsRef.current.find((conversation) => conversation.id === liveId)?.title ?? null;
       setConversations((prev) => applyConversationTitle(prev, liveId, title));
-      if (!remote || currentTitle === title) return;
-      void resolveRemoteId(convId)
-        .then((remoteId) =>
-          isRemoteConversationId(remoteId) ? repo.rename?.(remoteId, title) : undefined,
-        )
-        .catch((err: unknown) => console.warn('No se pudo guardar el título remoto:', err));
+      if (!remote || previousTitle === title) return;
+      const guardar = () => guardarTituloRemoto(repo, resolveRemoteId, convId, title);
+      void guardar()
+        .catch(() => guardar())
+        .catch((err: unknown) => {
+          const liveIdAhora = resolveLiveConvId(convId);
+          setConversations((prev) =>
+            revertConversationTitle(prev, liveIdAhora, title, previousTitle),
+          );
+          console.warn('No se pudo guardar el título remoto:', err);
+        });
     },
     [remote, repo, conversationsRef, setConversations, resolveLiveConvId, resolveRemoteId],
   );

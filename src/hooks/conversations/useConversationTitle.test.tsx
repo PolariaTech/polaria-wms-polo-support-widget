@@ -12,6 +12,7 @@ const UUID_SERVIDOR = '0053d141-8a76-4ae5-9c12-01135a1b2c3d';
 const ID_LOCAL = 'conv_123';
 const TITULO_ACTUAL = 'Solicitud POL-1';
 const TITULO_NUEVO = 'Solicitud POL-2';
+const TITULO_TERCERO = 'Solicitud POL-3';
 
 interface ParamsSonda {
   remote: boolean;
@@ -132,8 +133,36 @@ describe('useConversationTitle — modo remoto', () => {
 
     expect(rename).toHaveBeenCalledTimes(1);
   });
+});
 
-  it('si rename rechaza, deja el título local cambiado, avisa con console.warn y no propaga el error', async () => {
+describe('useConversationTitle — modo remoto, reintento', () => {
+  it('si rename falla la primera vez y funciona al reintentar, no avisa', async () => {
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const rename = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('red caída'))
+      .mockResolvedValueOnce(undefined);
+    montar({
+      remote: true,
+      repo: repoConRename(rename),
+      inicial: [conversacion(UUID_SERVIDOR, TITULO_ACTUAL)],
+      resolveLiveConvId: () => UUID_SERVIDOR,
+      resolveRemoteId: async () => UUID_SERVIDOR,
+    });
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_NUEVO);
+    });
+    await dejarPasarMicrotareas();
+
+    expect(rename).toHaveBeenCalledTimes(2);
+    expect(ultimo().conversations[0]?.title).toBe(TITULO_NUEVO);
+    expect(avisos).not.toHaveBeenCalled();
+  });
+});
+
+describe('useConversationTitle — modo remoto, rename falla siempre', () => {
+  it('si rename rechaza siempre, reintenta una vez, restaura el título anterior y avisa una sola vez', async () => {
     const avisos = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const rename = vi.fn(async () => {
       throw new Error('red caída');
@@ -151,7 +180,105 @@ describe('useConversationTitle — modo remoto', () => {
     });
     await dejarPasarMicrotareas();
 
+    expect(rename).toHaveBeenCalledTimes(2);
+    expect(ultimo().conversations[0]?.title).toBe(TITULO_ACTUAL);
+    expect(avisos).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useConversationTitle — modo remoto, título cambiado durante el fallo', () => {
+  it('si el título cambia mientras el guardado falla, no restaura sobre el título nuevo', async () => {
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const rechazosPendientes: Array<(error: Error) => void> = [];
+    const rename = vi.fn((_remoteId: string, title: string) => {
+      if (title !== TITULO_NUEVO) return Promise.resolve();
+      return new Promise<void>((_resolver, rechazar) => {
+        rechazosPendientes.push(rechazar);
+      });
+    });
+    montar({
+      remote: true,
+      repo: repoConRename(rename),
+      inicial: [conversacion(UUID_SERVIDOR, TITULO_ACTUAL)],
+      resolveLiveConvId: () => UUID_SERVIDOR,
+      resolveRemoteId: async () => UUID_SERVIDOR,
+    });
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_NUEVO);
+    });
+    await dejarPasarMicrotareas();
+    expect(rename).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_TERCERO);
+    });
+    await dejarPasarMicrotareas();
+
+    rechazosPendientes[0]?.(new Error('red caída'));
+    await dejarPasarMicrotareas();
+    expect(rechazosPendientes).toHaveLength(2);
+
+    rechazosPendientes[1]?.(new Error('red caída'));
+    await dejarPasarMicrotareas();
+
+    expect(ultimo().conversations[0]?.title).toBe(TITULO_TERCERO);
+    expect(avisos).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useConversationTitle — modo remoto, tras restaurar', () => {
+  it('tras restaurar, un nuevo cambio al mismo título vuelve a guardarse', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const rename = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('red caída'))
+      .mockRejectedValueOnce(new Error('red caída'))
+      .mockResolvedValueOnce(undefined);
+    montar({
+      remote: true,
+      repo: repoConRename(rename),
+      inicial: [conversacion(UUID_SERVIDOR, TITULO_ACTUAL)],
+      resolveLiveConvId: () => UUID_SERVIDOR,
+      resolveRemoteId: async () => UUID_SERVIDOR,
+    });
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_NUEVO);
+    });
+    await dejarPasarMicrotareas();
+    expect(ultimo().conversations[0]?.title).toBe(TITULO_ACTUAL);
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_NUEVO);
+    });
+    await dejarPasarMicrotareas();
+
+    expect(rename).toHaveBeenCalledTimes(3);
     expect(ultimo().conversations[0]?.title).toBe(TITULO_NUEVO);
+  });
+});
+
+describe('useConversationTitle — modo remoto, resolveRemoteId falla', () => {
+  it('si resolveRemoteId rechaza siempre, restaura el título anterior y avisa una sola vez', async () => {
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const rename = vi.fn(async () => undefined);
+    montar({
+      remote: true,
+      repo: repoConRename(rename),
+      inicial: [conversacion(UUID_SERVIDOR, TITULO_ACTUAL)],
+      resolveLiveConvId: () => UUID_SERVIDOR,
+      resolveRemoteId: async () => {
+        throw new Error('sin id remoto');
+      },
+    });
+
+    await act(async () => {
+      ultimo().setConversationTitle(UUID_SERVIDOR, TITULO_NUEVO);
+    });
+    await dejarPasarMicrotareas();
+
+    expect(ultimo().conversations[0]?.title).toBe(TITULO_ACTUAL);
     expect(avisos).toHaveBeenCalledTimes(1);
   });
 });

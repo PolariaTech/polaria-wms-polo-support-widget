@@ -14,3 +14,23 @@ export function applyConversationTitle(
     conversation.id === conversationId ? { ...conversation, title } : conversation,
   );
 }
+
+/**
+ * Devuelve la lista con el título anterior restaurado tras un guardado fallido (POL-514).
+ * Solo restaura si la conversación todavía tiene el título fallido; si ya cambió, o si no
+ * hay nada que restaurar, devuelve la misma lista (misma referencia).
+ */
+export function revertConversationTitle(
+  conversations: Conversation[],
+  conversationId: string,
+  failedTitle: string,
+  previousTitle: Conversation['title'],
+): Conversation[] {
+  const conversation = conversations.find((item) => item.id === conversationId);
+  if (!conversation || conversation.title !== failedTitle || failedTitle === previousTitle) {
+    return conversations;
+  }
+  return conversations.map((item) =>
+    item.id === conversationId ? { ...item, title: previousTitle } : item,
+  );
+}
