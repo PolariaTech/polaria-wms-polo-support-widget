@@ -40,13 +40,13 @@ export { configureTokenFetcher, onAuthError, isTokenFetcherConfigured, resetToke
 
 function ensureHostSwalStyles(): void {
   if (typeof document === 'undefined') return;
-  let el = document.getElementById('mateo-swal-theme') as HTMLStyleElement | null;
-  if (!el) {
-    el = document.createElement('style');
-    el.id = 'mateo-swal-theme';
-    document.head.appendChild(el);
+  let estiloSwal = document.getElementById('mateo-swal-theme') as HTMLStyleElement | null;
+  if (!estiloSwal) {
+    estiloSwal = document.createElement('style');
+    estiloSwal.id = 'mateo-swal-theme';
+    document.head.appendChild(estiloSwal);
   }
-  el.textContent = swalStyles;
+  estiloSwal.textContent = swalStyles;
 }
 
 export interface InitMateoWidgetOptions {

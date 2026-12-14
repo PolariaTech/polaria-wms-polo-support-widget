@@ -219,6 +219,18 @@ export class RemoteConversationRepository implements ConversationRepository {
     return row.idMensaje.trim();
   }
 
+  /** Guarda el título de la conversación en el servidor (POL-514). */
+  async rename(conversationId: string, title: string): Promise<void> {
+    const res = await fetch(this.url(conversationId), {
+      method: 'PATCH',
+      headers: await this.authHeaders(),
+      body: JSON.stringify({ titulo: title }),
+    });
+    if (!res.ok) {
+      throw new Error(`No se pudo guardar el título (${res.status})`);
+    }
+  }
+
   async delete(id: string): Promise<void> {
     const res = await fetch(this.url(id), {
       method: 'DELETE',

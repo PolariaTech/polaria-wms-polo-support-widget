@@ -35,8 +35,8 @@ function TextoDictado({ confirmado, provisional }: { confirmado: string; provisi
 
   // El texto sigue a lo último que se dice.
   useEffect(() => {
-    const el = textoRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    const elementoTexto = textoRef.current;
+    if (elementoTexto) elementoTexto.scrollTop = elementoTexto.scrollHeight;
   }, [confirmado, provisional]);
 
   const alDesplazar = (evento: UIEvent<HTMLDivElement>) => {

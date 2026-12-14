@@ -1,8 +1,8 @@
-# Mateo Support — Widget de Chat (React)
+# Polo Support — Widget de Chat (React)
 
-**Versión de producto: 2.7.15** (Mateo Support, embebido en Polaria WMS)
+**Versión de producto: 2.7.15** (Polo Support, embebido en Polaria WMS)
 
-Widget de chat de soporte para **Mateo**, el asistente de IA de Polaria. Embebible en **polaria-wms-web** (Shadow DOM) o usable standalone. Habla con n8n (mismo workflow del canal web), sube imágenes a Cloudinary y, en embed, persiste el historial en Supabase vía el API WMS (`widget_*`).
+Widget de chat de soporte para **Polo**, el asistente de IA de Polaria. Habla con la API de Polo (backend `polo`); el backend n8n queda solo como valor por defecto del código. Embebible en **polaria-wms-web** (Shadow DOM) o usable standalone, sube imágenes a Cloudinary y, en embed, persiste el historial en Supabase vía el API WMS (`widget_*`).
 
 > **Modo `polo` (apagado por defecto):** con `backend: 'polo'` el widget habla con la API de Polo, el asistente se llama «Polo», tiene diseño propio, sube imagen y video a S3 con firma y permite dictar el mensaje con el servicio de voz del navegador (no graba ni envía audio). Con `n8n` se comporta como siempre. Ver `PRODUCT.md`, `docs/EMBED-POLARIA.md` y `docs/INTEGRACIONES.md`.
 
@@ -29,7 +29,7 @@ Widget de chat de soporte para **Mateo**, el asistente de IA de Polaria. Embebib
 - **Node.js 26.x**, la versión fijada en `.nvmrc` y en `engines` de `package.json` — [descargar](https://nodejs.org)
 - **npm** (incluido con Node.js) — no se ha probado con yarn/pnpm
 - Acceso a una **cuenta de Cloudinary** con un upload preset *unsigned* configurado (o usar el de desarrollo ya presente en `.env.development`)
-- El **webhook de n8n** de Mateo Support debe estar activo y accesible (ver `docs/INTEGRACIONES.md`) — sin él, el widget carga pero no puede enviar/recibir mensajes
+- La **API de Polo** debe estar accesible (ver `docs/INTEGRACIONES.md`); sin ella, el widget carga pero no puede enviar ni recibir mensajes
 
 ## Instalación
 
@@ -60,7 +60,7 @@ Abre automáticamente en **http://localhost:5173**. Verás una página en blanco
 npm run test
 ```
 
-Corre la suite de Vitest una vez (módulos de `src/lib/`, hooks y componentes). Resultado esperado al 2026-12-08: `Test Files 80 passed (80)` / `Tests 473 passed (473)`. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
+Corre la suite de Vitest una vez (módulos de `src/lib/`, hooks y componentes). Resultado al 2026-12-14: `Test Files 125 passed (125)` / `Tests 792 passed (792)`. Ver `docs/TESTING.md` para la convención de nombres y cómo escribir un test nuevo.
 
 El CI (`.github/workflows/ci.yml`) corre en cada push a `main` los checks `build` (incluye lint), `test`, `actionlint`, `secrets` y `dependency-audit`.
 
@@ -150,7 +150,7 @@ polaria-wms-polo-support-widget/
 | Problema | Solución |
 |---|---|
 | `npm run dev` levanta pero el botón flotante no responde | Revisa la consola del navegador — si ves un error de React, probablemente el `ErrorBoundary` ya lo capturó y muestra "Algo salió mal con el chat de soporte"; recarga con el botón que aparece. |
-| Los mensajes se quedan en "Mateo está escribiendo…" para siempre | El webhook de n8n (`VITE_N8N_WEBHOOK_URL`) no está respondiendo o no está activo. Verifica en `docs/INTEGRACIONES.md` cómo probarlo directamente con `curl`. |
+| Los mensajes se quedan en "Polo está escribiendo…" para siempre | El backend no está respondiendo: revisa la URL que recibe el widget (`webhookUrl`). Verifica en `docs/INTEGRACIONES.md` cómo probarlo directamente con `curl`. |
 | Las imágenes no se suben (error de Cloudinary) | Confirma que `VITE_CLOUDINARY_CLOUD_NAME`/`VITE_CLOUDINARY_UPLOAD_PRESET` coinciden con un preset *unsigned* real y activo en la consola de Cloudinary. |
 | El historial de conversaciones desapareció | Revisa la consola: si dice "Se descartó el historial: versión de esquema... no soportada", es que volviste a una build vieja del widget con datos de una versión más nueva del esquema — ver `docs/adr/` sobre versionado de `localStorage`. |
 | `npm run test` falla con textos en inglés inesperados | El entorno de test (`happy-dom`) puede resolver `navigator.language` distinto a tu navegador real — los tests ya están escritos para ser agnósticos al idioma (usan `t()`); si ves uno que no lo es, es un bug del test, no del código. |

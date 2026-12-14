@@ -41,6 +41,8 @@ export interface ConversationRepository {
   /** Persiste el mensaje y devuelve su id (`id_mensaje` remoto o id local). */
   appendMessage(id: string, message: Message): Promise<string>;
   delete(id: string): Promise<void>;
+  /** Guarda el título en el servidor. Solo lo implementa el remoto (POL-514). */
+  rename?(conversationId: string, title: string): Promise<void>;
   /** Persistencia completa (solo local / cache). Remoto no-op o mirror. */
   saveAll?(conversations: Conversation[]): Promise<boolean>;
 }

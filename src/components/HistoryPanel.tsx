@@ -163,7 +163,7 @@ function HistoryList({ conversations, currentConversationId, estilo, onSelect, o
 export function HistoryPanel({ conversations, currentConversationId, onSelect, onNewConversation, onDeleteConversation, onClearAll }: HistoryPanelProps) {
   const polo = esPolo();
   const estilo = polo ? ESTILO_POLO : ESTILO_N8N;
-  const sorted = useMemo(() => [...conversations].sort((a, b) => b.updatedAt - a.updatedAt), [conversations]);
+  const sorted = useMemo(() => [...conversations].sort((conversationA, conversationB) => conversationB.updatedAt - conversationA.updatedAt), [conversations]);
   const aviso = polo && isRemoteConversationMode() ? t('historyPrivacyNoticeRemote') : t('historyPrivacyNotice');
 
   const handleDelete = async (id: string, title: string) => {

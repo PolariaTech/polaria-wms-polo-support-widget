@@ -17,10 +17,10 @@ import {
 } from '../lib/storage';
 import { showStorageQuotaError } from '../lib/alerts';
 import { captionForType } from '../lib/messageMedia';
-import { applyConversationTitle } from '../lib/conversationTitle';
 import { adoptServerConversation, isRemoteConversationId } from './conversations/remoteIds';
 import { useRemoteSync } from './conversations/useRemoteSync';
 import { useConversationActions } from './conversations/useConversationActions';
+import { useConversationTitle } from './conversations/useConversationTitle';
 import type { UseConversationsResult } from './conversations/types';
 
 export type { UseConversationsResult } from './conversations/types';
@@ -61,6 +61,15 @@ export function useConversations(): UseConversationsResult {
     setConversations,
     currentConversationIdRef,
     setCurrentConversationIdSynced,
+  });
+
+  const { setConversationTitle } = useConversationTitle({
+    remote,
+    repo,
+    conversationsRef,
+    setConversations,
+    resolveLiveConvId,
+    resolveRemoteId,
   });
 
   // Carga inicial remota
@@ -252,14 +261,6 @@ export function useConversations(): UseConversationsResult {
       });
     },
     [enqueueRemoteMessage, resolveLiveConvId],
-  );
-
-  const setConversationTitle = useCallback(
-    (convId: string, title: string) => {
-      const liveId = resolveLiveConvId(convId);
-      setConversations((prev) => applyConversationTitle(prev, liveId, title));
-    },
-    [resolveLiveConvId],
   );
 
   /**

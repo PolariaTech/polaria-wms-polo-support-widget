@@ -94,3 +94,45 @@ describe('RemoteConversationRepository — auth POL-137', () => {
     expect(body.contenido).toBe('pallet dañado');
   });
 });
+
+describe('RemoteConversationRepository — rename (POL-514)', () => {
+  beforeEach(() => {
+    __resetTokenManagerForTests();
+    resetEmbedRuntimeConfig();
+    setEmbedRuntimeConfig({
+      conversationTokenFetcher: async () => ({ token: 'wms-bearer', expiresIn: 3600 }),
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    __resetTokenManagerForTests();
+    resetEmbedRuntimeConfig();
+  });
+
+  it('envía PATCH a la conversación con el título en body y el Authorization', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const repo = new RemoteConversationRepository('/api/mateo/conversaciones');
+    await repo.rename('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'Solicitud POL-1');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/mateo/conversaciones/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ titulo: 'Solicitud POL-1' });
+    const headers = init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer wms-bearer');
+  });
+
+  it('lanza si la API responde 404', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+
+    const repo = new RemoteConversationRepository('/api/mateo/conversaciones');
+
+    await expect(
+      repo.rename('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'Solicitud POL-1'),
+    ).rejects.toThrow('No se pudo guardar el título (404)');
+  });
+});

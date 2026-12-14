@@ -37,7 +37,7 @@ export interface UseConversationsResult {
     newType?: MessageType,
     syncRemote?: boolean,
   ) => void;
-  /** Título local de la conversación (POL-514). No se persiste en el servidor. */
+  /** Título de la conversación (POL-514): local y, con historial remoto, en el servidor. */
   setConversationTitle: (convId: string, title: string) => void;
   startNewConversation: () => void;
   loadConversation: (conversationId: string) => void;
