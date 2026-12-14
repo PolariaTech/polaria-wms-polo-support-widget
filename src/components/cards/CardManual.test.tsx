@@ -37,12 +37,13 @@ afterEach(() => {
 interface OpcionesMontaje {
   card?: CardManualData;
   sending?: boolean;
+  answered?: boolean;
   onPick?: (message: string) => void;
 }
 
-function montar({ card = TARJETA, sending = false, onPick = vi.fn() }: OpcionesMontaje = {}): void {
+function montar({ card = TARJETA, sending = false, answered = false, onPick = vi.fn() }: OpcionesMontaje = {}): void {
   act(() => {
-    raiz?.render(<CardManual card={card} sending={sending} onPick={onPick} />);
+    raiz?.render(<CardManual card={card} sending={sending} answered={answered} onPick={onPick} />);
   });
 }
 
@@ -159,5 +160,36 @@ describe('CardManual: pulgar arriba y abajo', () => {
     });
     expect(botonConTexto('No, gracias')).toBeDefined();
     expect(host?.textContent).not.toContain('red caída de prueba');
+  });
+});
+
+describe('CardManual: respuesta ya contestada', () => {
+  it('[N-CARD-22] disables both offer buttons once a later message answers, and Registrar does not send', () => {
+    const onPick = vi.fn();
+    montar({ onPick });
+    clicEn(pulgarAbajo());
+    montar({ onPick, answered: true });
+    expect(botonConTexto('Registrar solicitud')?.disabled).toBe(true);
+    expect(botonConTexto('No, gracias')?.disabled).toBe(true);
+    clicEn(botonConTexto('Registrar solicitud'));
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('keeps both offer buttons enabled while the card is not answered', () => {
+    montar();
+    clicEn(pulgarAbajo());
+    expect(botonConTexto('Registrar solicitud')?.disabled).toBe(false);
+    expect(botonConTexto('No, gracias')?.disabled).toBe(false);
+  });
+
+  it('keeps the thumbs enabled when answered, and a thumb sends feedback without creating a message', () => {
+    const onPick = vi.fn();
+    montar({ onPick, answered: true });
+    expect(pulgarArriba()?.disabled).toBe(false);
+    expect(pulgarAbajo()?.disabled).toBe(false);
+    clicEn(pulgarArriba());
+    expect(sendFeedback).toHaveBeenCalledTimes(1);
+    expect(sendFeedback).toHaveBeenCalledWith(DESTINO, 'up');
+    expect(onPick).not.toHaveBeenCalled();
   });
 });

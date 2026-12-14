@@ -93,4 +93,19 @@ describe('filterOptions', () => {
     const card = tarjeta({ items: [solicitud('POL-1', EN_CURSO)], states: [] });
     expect(filterOptions(card)).toEqual([EN_CURSO]);
   });
+
+  it('[N-CARD-23] adds the state of an item that is missing from card.states after them', () => {
+    const SIN_ESTADO: CardState = { label: 'Sin información de estado', rank: 99 };
+    const card = tarjeta({
+      items: [solicitud('POL-1', SIN_ESTADO)],
+      states: [POR_VALIDAR, EN_CURSO],
+    });
+    expect(filterOptions(card)).toEqual([POR_VALIDAR, EN_CURSO, SIN_ESTADO]);
+  });
+
+  it('keeps the order of card.states when every item state is in it', () => {
+    const estados: CardState[] = [EN_CURSO, COMPLETADA, POR_VALIDAR];
+    const card = tarjeta({ items: [solicitud('POL-1', COMPLETADA), solicitud('POL-2', POR_VALIDAR)], states: estados });
+    expect(filterOptions(card)).toEqual(estados);
+  });
 });

@@ -7,6 +7,8 @@ interface CardManualProps {
   card: CardManualData;
   /** Hay un envío en curso: el botón de registrar no se puede usar. */
   sending: boolean;
+  /** Ya hay un mensaje posterior de la persona: la oferta queda desactivada. */
+  answered: boolean;
   onPick: (message: string) => void;
 }
 
@@ -70,21 +72,22 @@ function Pulgares({ bloqueados, onElegir }: PulgaresProps) {
 }
 
 interface OfertaProps {
+  answered: boolean;
   sending: boolean;
   onRegistrar: () => void;
   onDescartar: () => void;
 }
 
 /** Oferta tras un pulgar abajo: registrar una solicitud o cerrar con las gracias. */
-function Oferta({ sending, onRegistrar, onDescartar }: OfertaProps) {
+function Oferta({ answered, sending, onRegistrar, onDescartar }: OfertaProps) {
   return (
     <div className="polo-card-manual-offer">
       <p>{t('cardManualOffer')}</p>
       <div className="polo-card-manual-actions">
-        <button type="button" className="polo-card-confirm-register" disabled={sending} onClick={onRegistrar}>
+        <button type="button" className="polo-card-confirm-register" disabled={answered || sending} onClick={onRegistrar}>
           {t('cardManualRegister')}
         </button>
-        <button type="button" className="polo-card-confirm-correct" onClick={onDescartar}>
+        <button type="button" className="polo-card-confirm-correct" disabled={answered} onClick={onDescartar}>
           {t('cardManualDismiss')}
         </button>
       </div>
@@ -96,7 +99,7 @@ function Oferta({ sending, onRegistrar, onDescartar }: OfertaProps) {
  * Pie de una respuesta de manual: la fuente y «¿Te sirvió?». El pulgar se envía sin bloquear
  * el chat; un pulgar abajo ofrece registrar una solicitud. Solo guarda el paso elegido.
  */
-export function CardManual({ card, sending, onPick }: CardManualProps) {
+export function CardManual({ card, sending, answered, onPick }: CardManualProps) {
   const [paso, setPaso] = useState<PasoManual>('idle');
   const fuentes = textoFuentes(card.sources);
 
@@ -115,6 +118,7 @@ export function CardManual({ card, sending, onPick }: CardManualProps) {
       </div>
       {paso === 'down' ? (
         <Oferta
+          answered={answered}
           sending={sending}
           onRegistrar={() => onPick(t('cardManualRegisterMessage'))}
           onDescartar={() => setPaso('dismissed')}

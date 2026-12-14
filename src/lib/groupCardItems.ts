@@ -31,12 +31,18 @@ export function countByRank(items: CardItem[]): Map<number, number> {
   return cuentas;
 }
 
-/** Estados que ofrece el selector: los de la tarjeta; si no vienen, los que aparecen en las solicitudes. */
+/**
+ * Estados que ofrece el selector: los de la tarjeta, en su orden, y al final los de las solicitudes
+ * cuyo rango no está en la tarjeta (ordenados por rango). Sin `states`, son los de las solicitudes.
+ */
 export function filterOptions(card: CardList): CardState[] {
-  if (card.states && card.states.length > 0) return card.states;
-  const unicos = new Map<number, CardState>();
+  const delCatalogo = card.states ?? [];
+  const rangosDelCatalogo = new Set(delCatalogo.map((estado) => estado.rank));
+  const extras = new Map<number, CardState>();
   for (const item of card.items) {
-    if (!unicos.has(item.state.rank)) unicos.set(item.state.rank, item.state);
+    if (rangosDelCatalogo.has(item.state.rank) || extras.has(item.state.rank)) continue;
+    extras.set(item.state.rank, item.state);
   }
-  return [...unicos.values()].sort((primero, segundo) => primero.rank - segundo.rank);
+  const extrasOrdenados = [...extras.values()].sort((primero, segundo) => primero.rank - segundo.rank);
+  return [...delCatalogo, ...extrasOrdenados];
 }

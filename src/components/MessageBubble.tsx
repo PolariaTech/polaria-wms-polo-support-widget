@@ -207,7 +207,7 @@ export const MessageBubble = memo(function MessageBubble({
           <ContenidoIa message={message} rich={rich} polo={polo} onAskStep={onAskStep} askDisabled={askDisabled} />
         )}
         {tarjeta?.type === 'manual' ? (
-          <CardManual card={tarjeta} sending={askDisabled === true} onPick={(texto) => onAskStep?.(texto)} />
+          <CardManual card={tarjeta} answered={answered} sending={askDisabled === true} onPick={(texto) => onAskStep?.(texto)} />
         ) : null}
         {time}
       </div>
