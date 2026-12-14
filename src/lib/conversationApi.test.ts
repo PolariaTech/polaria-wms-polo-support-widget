@@ -96,11 +96,13 @@ describe('RemoteConversationRepository — auth POL-137', () => {
 });
 
 describe('RemoteConversationRepository — rename (POL-514)', () => {
+  const issued = crypto.randomUUID();
+
   beforeEach(() => {
     __resetTokenManagerForTests();
     resetEmbedRuntimeConfig();
     setEmbedRuntimeConfig({
-      conversationTokenFetcher: async () => ({ token: 'wms-bearer', expiresIn: 3600 }),
+      conversationTokenFetcher: async () => ({ token: issued, expiresIn: 3600 }),
     });
   });
 
@@ -123,7 +125,7 @@ describe('RemoteConversationRepository — rename (POL-514)', () => {
     expect(init.method).toBe('PATCH');
     expect(JSON.parse(init.body as string)).toEqual({ titulo: 'Solicitud POL-1' });
     const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe('Bearer wms-bearer');
+    expect(headers.Authorization).toBe(`Bearer ${issued}`);
   });
 
   it('lanza si la API responde 404', async () => {
