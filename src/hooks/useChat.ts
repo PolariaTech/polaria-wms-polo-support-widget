@@ -1,5 +1,5 @@
 /**
- * useChat — flujo de envío de mensajes (texto y/o imagen) al webhook de n8n
+ * useChat — flujo de envío de mensajes (texto y/o imagen) a la ruta de mensajes
  * (portado de sendMessage/finishAiReply en js/chat.js).
  *
  * La condición de carrera del turno de IA se resuelve capturando
@@ -18,7 +18,7 @@ import type { Message, MessageType, SelectedImage, SelectedMedia } from '../type
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { getBackendConfig } from '../lib/backendConfig';
 import { setCard } from '../lib/cardStore';
-import { buildImageMessage, buildTextMessage, type N8nReply } from '../lib/webhook';
+import { buildImageMessage, buildTextMessage, type N8nReply } from '../lib/messagesApi';
 import { sendReply, type ReplyContext } from '../lib/sendReply';
 import { t } from '../i18n';
 import { useMediaSend } from './useMediaSend';
@@ -82,7 +82,7 @@ function applyReplyConversationTitle(ctx: ContextoChat, convId: string, reply: N
   ctx.setConversationTitle(convId, reply.conversationTitle);
 }
 
-/** Envío de una imagen: se muestra al instante, se sube a Cloudinary y su URL va al webhook con el pie. */
+/** Envío de una imagen: se muestra al instante, se sube a Cloudinary y su URL va a la ruta de mensajes con el pie. */
 async function enviarImagen(
   ctx: ContextoChat,
   convId: string,
@@ -139,10 +139,10 @@ async function enviarImagen(
   ctx.replyContext.clear();
 }
 
-/** Envío de texto: se muestra al instante, se persiste y se envía al webhook. */
+/** Envío de texto: se muestra al instante, se persiste y se envía a la ruta de mensajes. */
 async function enviarTexto(ctx: ContextoChat, convId: string, sentAt: number, texto: string): Promise<void> {
   // syncRemote=false: persistUserMessageForN8n guarda una sola vez y
-  // obtiene id_mensaje antes del webhook (POL-291).
+  // obtiene id_mensaje antes de la ruta de mensajes (POL-291).
   ctx.addMessage(convId, 'user', 'text', texto, sentAt, undefined, undefined, false);
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -197,7 +197,7 @@ async function enviarMensaje(ctx: ContextoChat, rawText: string): Promise<void> 
     }
   } catch (err) {
     console.warn('[useChat] no se pudo resolver conversation_id / message_id para n8n:', err);
-    ctx.addMessage(capturedConvId, 'ai', 'text', t('webhookConnectionError'), Date.now(), undefined, true);
+    ctx.addMessage(capturedConvId, 'ai', 'text', t('connectionError'), Date.now(), undefined, true);
   } finally {
     ctx.replyContext.clear();
     ctx.isSendingRef.current = false;

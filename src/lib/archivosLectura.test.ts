@@ -3,7 +3,7 @@ import { __resetFileCacheForTests, rememberLocalPreview, resolveFileUrl } from '
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 
-const LECTURA_URL = 'https://api.polaria.tech/archivos/lectura';
+const LECTURA_URL = 'https://api.polaria.tech/files/sign-read';
 const CLAVE = 'media/u1/conv-1/x.mp4';
 const URL_FIRMADA = 'https://bucket.s3.us-east-2.amazonaws.com/firmada';
 
@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-02T10:00:00-05:00'));
   __resetFileCacheForTests();
   setBackendConfig(
-    resolveBackendConfig({ backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
+    resolveBackendConfig({ backend: 'polo', messagesUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
   );
   configureTokenFetcher(async () => ({ token: 'jwt-a', expiresIn: 300 }));
 });

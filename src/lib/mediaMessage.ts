@@ -5,7 +5,7 @@
  * `message_url`: el archivo viaja por su `media_key` en S3, y el pie, si lo hay,
  * va en `message_text` y en `media_caption`.
  */
-import type { OutgoingMessage } from './webhook';
+import type { OutgoingMessage } from './messagesApi';
 
 export interface MediaMessageArgs {
   tipo: 'image' | 'video';

@@ -1,8 +1,8 @@
 /**
- * backendConfig.ts — Backend y URL del webhook en ejecución del widget.
+ * backendConfig.ts — Backend y URL de la ruta de mensajes en ejecución del widget.
  *
  * Por defecto todo queda como antes: backend `n8n` y la URL `N8N_WEBHOOK_URL`
- * de config.ts. El host puede fijar `backend` y `webhookUrl` al montar el
+ * de config.ts. El host puede fijar `backend` y `messagesUrl` al montar el
  * widget (ver embed.tsx); `archivosBase` es el origen de la URL cuando el
  * backend es `polo`.
  */
@@ -12,13 +12,13 @@ export type Backend = 'n8n' | 'polo';
 
 export interface BackendConfig {
   backend: Backend;
-  webhookUrl: string;
+  messagesUrl: string;
   archivosBase: string | null;
 }
 
 export interface BackendOptions {
   backend?: string;
-  webhookUrl?: string;
+  messagesUrl?: string;
   n8nWebhookUrl?: string;
 }
 
@@ -32,7 +32,7 @@ function resolveBackendName(value: string | undefined): Backend {
   return 'n8n';
 }
 
-export function isSafeWebhookUrl(candidate: string): boolean {
+export function isSafeBackendUrl(candidate: string): boolean {
   let parsed: URL;
   try {
     parsed = new URL(candidate);
@@ -43,20 +43,20 @@ export function isSafeWebhookUrl(candidate: string): boolean {
   return parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
 }
 
-function pickWebhookUrl(candidates: (string | undefined)[]): string {
+function pickMessagesUrl(candidates: (string | undefined)[]): string {
   for (const candidate of candidates) {
     if (!candidate) continue;
-    if (isSafeWebhookUrl(candidate)) return candidate;
-    console.warn('[Mateo] webhookUrl no válida; se ignora');
+    if (isSafeBackendUrl(candidate)) return candidate;
+    console.warn('[Mateo] messagesUrl no válida; se ignora');
   }
   return N8N_WEBHOOK_URL;
 }
 
 export function resolveBackendConfig(options: BackendOptions, envBackend: string | undefined): BackendConfig {
   const backend = resolveBackendName(options.backend ?? envBackend);
-  const webhookUrl = pickWebhookUrl([options.webhookUrl, options.n8nWebhookUrl]);
-  const archivosBase = backend === 'polo' ? new URL(webhookUrl).origin : null;
-  return { backend, webhookUrl, archivosBase };
+  const messagesUrl = pickMessagesUrl([options.messagesUrl, options.n8nWebhookUrl]);
+  const archivosBase = backend === 'polo' ? new URL(messagesUrl).origin : null;
+  return { backend, messagesUrl, archivosBase };
 }
 
 export function getBackendConfig(): BackendConfig {

@@ -100,10 +100,10 @@ const en: Record<keyof typeof es, string> = {
   storageImageTitle: 'Image',
   storageVideoTitle: 'Video',
 
-  webhookConnectionError: 'Error connecting to the server.',
-  webhookUnexpectedReply: 'I received a reply in an unexpected format.',
+  connectionError: 'Error connecting to the server.',
+  unexpectedReplyFormat: 'I received a reply in an unexpected format.',
 
-  webhookAuthError: 'We could not verify your session. Please try again in a few seconds.',
+  sessionVerificationError: 'We could not verify your session. Please try again in a few seconds.',
 
   // streamedSend.ts (texto en español a propósito, decisión del dueño)
   replyInterrupted: 'No pude terminar de atender tu mensaje. Si estabas confirmando un reporte, pídeme «mis solicitudes» antes de repetirlo: puede que ya haya quedado registrado.',

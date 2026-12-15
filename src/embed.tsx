@@ -64,9 +64,9 @@ export interface InitMateoWidgetOptions {
   conversationTokenFetcher?: TokenFetcher;
   /** Backend del chat: `n8n` (por defecto) o `polo`. Si se omite, rige `VITE_BACKEND`. */
   backend?: 'n8n' | 'polo';
-  /** URL del webhook que procesa los mensajes. Si se omite, rige la URL de n8n del ambiente. */
-  webhookUrl?: string;
-  /** Alias de `webhookUrl` que ya declara el host del WMS (n8nWebhookUrl). */
+  /** URL de la ruta de mensajes que procesa los mensajes. Si se omite, rige la URL de n8n del ambiente. */
+  messagesUrl?: string;
+  /** Alias de `messagesUrl` que ya declara el host del WMS (n8nWebhookUrl). */
   n8nWebhookUrl?: string;
   /** Si es `false`, el widget no usa streaming aunque el backend sea Polo. Por defecto `true`. */
   streaming?: boolean;
@@ -132,7 +132,7 @@ export function initMateoWidget(options: InitMateoWidgetOptions): MateoWidgetHan
 
   setBackendConfig(
     resolveBackendConfig(
-      { backend: options.backend, webhookUrl: options.webhookUrl, n8nWebhookUrl: options.n8nWebhookUrl },
+      { backend: options.backend, messagesUrl: options.messagesUrl, n8nWebhookUrl: options.n8nWebhookUrl },
       import.meta.env.VITE_BACKEND,
     ),
   );

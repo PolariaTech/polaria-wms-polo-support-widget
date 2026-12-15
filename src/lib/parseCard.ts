@@ -16,7 +16,7 @@ import type {
   CardStep,
   CardStepStatus,
 } from '../types';
-import type { N8nReply } from './webhook';
+import type { N8nReply } from './messagesApi';
 
 const STEP_STATUSES = ['done', 'current', 'pending', 'blocked'] as const;
 

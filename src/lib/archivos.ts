@@ -1,12 +1,12 @@
 /**
  * archivos.ts — Subida de imagen y video a S3 con firma de la API de Polo.
  *
- * La API firma la subida (POST /archivos/firma) y el navegador envía el archivo
+ * La API firma la subida (POST /files/sign-upload) y el navegador envía el archivo
  * directo a S3 con un formulario POST. Los errores salen siempre como
  * `upload-failed` para no mostrar al usuario textos crudos del servidor.
  */
 import { postJsonToApi } from './apiPost';
-import { isSafeWebhookUrl } from './backendConfig';
+import { isSafeBackendUrl } from './backendConfig';
 
 export interface UploadSignature {
   key: string;
@@ -37,7 +37,7 @@ function parseSignature(data: unknown): UploadSignature {
   const { key, url, fields } = raw;
   const expiresIn = raw.expires_in === undefined ? DEFAULT_EXPIRES_IN_SECONDS : raw.expires_in;
   if (typeof key !== 'string' || key === '') throw uploadFailed();
-  if (typeof url !== 'string' || !isSafeWebhookUrl(url)) throw uploadFailed();
+  if (typeof url !== 'string' || !isSafeBackendUrl(url)) throw uploadFailed();
   if (!isStringRecord(fields)) throw uploadFailed();
   if (typeof expiresIn !== 'number') throw uploadFailed();
   return { key, url, fields, expiresIn };
@@ -50,7 +50,7 @@ export async function requestSignature(args: {
 }): Promise<UploadSignature> {
   let res: Response;
   try {
-    res = await postJsonToApi('/archivos/firma', {
+    res = await postJsonToApi('/files/sign-upload', {
       conversation_id: args.conversationId,
       content_type: args.contentType,
       size_bytes: args.sizeBytes,

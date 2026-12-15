@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sendReply, type ReplyContext } from './sendReply';
 import { sendWithStreaming } from './streamedSend';
-import { sendToN8n, type N8nReply, type OutgoingMessage } from './webhook';
+import { sendToN8n, type N8nReply, type OutgoingMessage } from './messagesApi';
 import {
   resetBackendConfig,
   resolveBackendConfig,
@@ -11,7 +11,7 @@ import {
 import type { ReplyHandlers } from '../hooks/useReplyInProgress';
 
 vi.mock('./streamedSend', () => ({ sendWithStreaming: vi.fn() }));
-vi.mock('./webhook', () => ({ sendToN8n: vi.fn() }));
+vi.mock('./messagesApi', () => ({ sendToN8n: vi.fn() }));
 
 const POLO_URL = 'https://api.polaria.tech/messages';
 const MENSAJE: OutgoingMessage = {
@@ -32,7 +32,7 @@ function contextoFalso(): { contexto: ReplyContext; handlers: ReturnType<typeof 
 }
 
 function usarPolo(): void {
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined));
 }
 
 function usarN8n(): void {

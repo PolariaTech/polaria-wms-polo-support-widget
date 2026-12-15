@@ -3,7 +3,7 @@
  *
  * Flujo: se confirma la conversación, se sube el archivo, se guarda la vista
  * previa local, se muestra el mensaje de usuario, se persiste y se envía el
- * `media_key` al webhook. Si la subida falla o se cancela, la selección se conserva.
+ * `media_key` a la ruta de mensajes. Si la subida falla o se cancela, la selección se conserva.
  */
 import { useCallback, useRef, useState } from 'react';
 import type { Message, MessageType, SelectedMedia } from '../types';
@@ -19,7 +19,7 @@ export interface UseMediaSendArgs {
   ensureConversation: () => string;
   /** Resuelve el id que n8n debe usar como session key (UUID remoto en embed). */
   resolveConversationIdForN8n: (convId: string) => Promise<string>;
-  /** Persiste el mensaje de usuario y devuelve `message_id` para el body del webhook. */
+  /** Persiste el mensaje de usuario y devuelve `message_id` para el body de la ruta de mensajes. */
   persistUserMessageForN8n: (convId: string, message: Message) => Promise<string>;
   addMessage: (
     convId: string,
@@ -74,7 +74,7 @@ async function subirMedia(args: SubidaArgs): Promise<string | null> {
   }
 }
 
-/** Sube la media, la muestra en el chat, la persiste y envía su clave al webhook. */
+/** Sube la media, la muestra en el chat, la persiste y envía su clave a la ruta de mensajes. */
 async function ejecutarEnvio(
   ctx: ContextoMedia,
   media: SelectedMedia,
@@ -143,7 +143,7 @@ async function enviarMedia(ctx: ContextoMedia, rawText: string): Promise<void> {
     await ejecutarEnvio(ctx, media, capturedConvId, sentAt, controller.signal, caption);
   } catch (error) {
     console.warn('[useMediaSend] no se pudo enviar el archivo:', error);
-    ctx.addMessage(capturedConvId, 'ai', 'text', t('webhookConnectionError'), Date.now(), undefined, true);
+    ctx.addMessage(capturedConvId, 'ai', 'text', t('connectionError'), Date.now(), undefined, true);
   } finally {
     ctx.replyContext?.clear();
     ctx.isSendingRef.current = false;

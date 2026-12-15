@@ -108,7 +108,7 @@ polaria-wms-polo-support-widget/
 │   ├── components/     # Componentes de UI (ChatButton, ChatModal, Header, HistoryPanel...)
 │   ├── hooks/          # useChat (envío de mensajes), useConversations (historial),
 │   │                   # useFocusTrap/useFocusRestore (accesibilidad)
-│   ├── lib/            # Módulos puros: webhook.ts, cloudinary.ts, http.ts, storage.ts,
+│   ├── lib/            # Módulos puros: messagesApi.ts, cloudinary.ts, http.ts, storage.ts,
 │   │                   # alerts.ts, format.ts, fileSignature.ts (+ sus *.test.ts)
 │   ├── i18n/           # Diccionarios es/en y la función t() — ver ADR-0002
 │   ├── config.ts       # Constantes y variables de entorno (VITE_*)
@@ -150,7 +150,7 @@ polaria-wms-polo-support-widget/
 | Problema | Solución |
 |---|---|
 | `npm run dev` levanta pero el botón flotante no responde | Revisa la consola del navegador — si ves un error de React, probablemente el `ErrorBoundary` ya lo capturó y muestra "Algo salió mal con el chat de soporte"; recarga con el botón que aparece. |
-| Los mensajes se quedan en "Polo está escribiendo…" para siempre | El backend no está respondiendo: revisa la URL que recibe el widget (`webhookUrl`). Verifica en `docs/INTEGRACIONES.md` cómo probarlo directamente con `curl`. |
+| Los mensajes se quedan en "Polo está escribiendo…" para siempre | El backend no está respondiendo: revisa la URL que recibe el widget (`messagesUrl`). Verifica en `docs/INTEGRACIONES.md` cómo probarlo directamente con `curl`. |
 | Las imágenes no se suben (error de Cloudinary) | Confirma que `VITE_CLOUDINARY_CLOUD_NAME`/`VITE_CLOUDINARY_UPLOAD_PRESET` coinciden con un preset *unsigned* real y activo en la consola de Cloudinary. |
 | El historial de conversaciones desapareció | Revisa la consola: si dice "Se descartó el historial: versión de esquema... no soportada", es que volviste a una build vieja del widget con datos de una versión más nueva del esquema — ver `docs/adr/` sobre versionado de `localStorage`. |
 | `npm run test` falla con textos en inglés inesperados | El entorno de test (`happy-dom`) puede resolver `navigator.language` distinto a tu navegador real — los tests ya están escritos para ser agnósticos al idioma (usan `t()`); si ves uno que no lo es, es un bug del test, no del código. |

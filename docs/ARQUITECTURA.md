@@ -33,7 +33,7 @@ flowchart TB
         App["App.tsx<br/>(estado de ventana: abierto/minimizado/fullscreen)"]
         ChatModal["ChatModal.tsx<br/>(props agrupadas: modal/history/chat/lightbox)"]
         Hooks["useChat + useConversations<br/>(estado de mensajes e historial)"]
-        Lib["lib/webhook.ts, lib/cloudinary.ts,<br/>lib/http.ts, lib/storage.ts"]
+        Lib["lib/messagesApi.ts, lib/cloudinary.ts,<br/>lib/http.ts, lib/storage.ts"]
         I18n["i18n/ (t(), locale fijo por sesión)"]
     end
 
@@ -65,7 +65,7 @@ El widget se embebe en `polaria.tech`. Si su CSS (el preflight de Tailwind, que 
 |---|---|---|
 | `components/` | Presentación (JSX + Tailwind). Reciben datos/callbacks por props. | No llaman a `fetch` ni tocan `localStorage` directamente. |
 | `hooks/` | Estado y orquestación (`useChat`, `useConversations`) + utilidades de foco (`useFocusTrap`, `useFocusRestore`). | Pueden llamar a `lib/`, no a componentes. |
-| `lib/` | Módulos puros o casi-puros: red (`webhook.ts`, `cloudinary.ts`, `http.ts`), persistencia (`storage.ts`), alertas (`alerts.ts`), utilidades (`format.ts`, `fileSignature.ts`). | No importan React. Testeados con Vitest. |
+| `lib/` | Módulos puros o casi-puros: red (`messagesApi.ts`, `cloudinary.ts`, `http.ts`), persistencia (`storage.ts`), alertas (`alerts.ts`), utilidades (`format.ts`, `fileSignature.ts`). | No importan React. Testeados con Vitest. |
 | `i18n/` | Diccionarios `es`/`en` + función `t()`. Locale resuelto una sola vez al cargar (`navigator.language`). | Usado tanto por componentes como por `lib/` — por eso es una función de módulo, no un hook/Context (ver ADR-0002). |
 | `lib/` (modo `polo`) | `backendConfig.ts` resuelve el backend y la URL en ejecución; `bodyHash.ts`, `apiPost.ts`, `archivos.ts`, `archivosLectura.ts` y `mediaValidation.ts` validan, suben y leen archivos; `mediaMessage.ts` y `messageMedia.ts` arman el mensaje y deciden qué se sincroniza. El hook `useMediaSend` orquesta el envío con `useChat`. Apagado por defecto (`n8n`). | Sin dependencias de `components/`. |
 | `components/` y `hooks/` (modo `polo`) | `PoloComposer` es el campo, con `AttachMenu`, `MicButton`, `DictationPanel` y `MediaChip`; `PoloCard` muestra la subida y la espera larga (`useEsperaLarga`); `PoloNotice` los errores; `MediaContent` el archivo en la burbuja. `useMediaPicker` valida y reemplaza la selección, `useDictado` maneja la escucha (`lib/dictado.ts` y `lib/signosDictado.ts`) y `useFileUrl` resuelve la URL de lectura. | La marca («Polo» o «Mateo») la resuelve `t()` desde `getBackendConfig()`. |
@@ -80,7 +80,7 @@ sequenceDiagram
     participant IF as InputFooter
     participant UC as useChat
     participant UConv as useConversations
-    participant WH as lib/webhook.ts
+    participant WH as lib/messagesApi.ts
     participant N8N as Webhook n8n
 
     U->>IF: Escribe y presiona Enter
@@ -111,7 +111,7 @@ Ver `docs/adr/` para el detalle completo de cada decisión (contexto, alternativ
 
 La API puede devolver, junto al texto, un campo `card` (`list`, `detail`, `confirm`, `registered` o `manual`). El contrato está en `docs/arquitectura/contratos.md` de la API de Polo.
 
-- **Lectura.** `src/lib/parseCard.ts` valida la tarjeta de forma defensiva (`parseCard` y `withCard`): lo que no cumple el contrato se descarta y la persona ve el texto. `webhook.ts` y `streamedSend.ts` la leen del JSON y del evento `done`; un `error` nunca lleva tarjeta.
+- **Lectura.** `src/lib/parseCard.ts` valida la tarjeta de forma defensiva (`parseCard` y `withCard`): lo que no cumple el contrato se descarta y la persona ve el texto. `messagesApi.ts` y `streamedSend.ts` la leen del JSON y del evento `done`; un `error` nunca lleva tarjeta.
 - **Almacén.** La tarjeta no se guarda en `Message` ni en `localStorage`: va a `src/lib/cardStore.ts` (en memoria, hasta 100), indexada por la marca de tiempo del mensaje de la IA, y se lee con `useSyncExternalStore` (`src/hooks/useCard.ts`). Al recargar la página se pierde y se ve el texto.
 - **Pintado.** `MessageBubble` elige el componente por `card.type` (`src/components/cards/`: `CardList`, `CardDetail`, `CardConfirm`, `CardRegistered`, `CardManual`) y no pinta la tarjeta si el mensaje es un error. Estilos bajo `.polo .polo-card-*` en `src/cards.css`, `cards-detail.css` y `cards-confirm.css`.
 - **Botones.** Las filas del listado y los botones de la confirmación envían texto fijo con `onAskStep` (la clave, «Sí, regístrala» o «Quiero corregir algo»). Una tarjeta queda con los botones desactivados si hay un mensaje posterior de la persona (`answered`, calculado en `MessagesArea`) o mientras se envía otro (`sending`). El selector «Mostrar» solo filtra en el widget y nunca se desactiva.

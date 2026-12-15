@@ -96,7 +96,7 @@ export async function showStorageQuotaError(): Promise<void> {
   }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 
-/** Sesión / JWT inválido: mensaje i18n `webhookAuthError` (en polo, un diálogo con sus propios textos). */
+/** Sesión / JWT inválido: mensaje i18n `sessionVerificationError` (en polo, un diálogo con sus propios textos). */
 export async function showAuthSessionError(): Promise<void> {
   if (esPolo()) {
     mostrarDialogoInfo(t('alertAuthSessionTitle'), t('alertAuthSessionText'));
@@ -107,8 +107,8 @@ export async function showAuthSessionError(): Promise<void> {
     ...THEME,
     icon: 'error',
     iconColor: '#f87171',
-    title: t('webhookAuthError'),
-    text: t('webhookAuthError'),
+    title: t('sessionVerificationError'),
+    text: t('sessionVerificationError'),
   }).catch(avisarFallo('[alerts] no se pudo mostrar el aviso'));
 }
 

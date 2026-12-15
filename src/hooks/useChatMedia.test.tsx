@@ -5,15 +5,15 @@ import { useChat, type UseChatResult } from './useChat';
 import { uploadMediaFile } from '../lib/archivos';
 import { rememberLocalPreview } from '../lib/archivosLectura';
 import { uploadToCloudinary } from '../lib/cloudinary';
-import { sendToN8n } from '../lib/webhook';
+import { sendToN8n } from '../lib/messagesApi';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig, setStreamingPreference } from '../lib/backendConfig';
 import type { SelectedImage, SelectedMedia } from '../types';
 
 vi.mock('../lib/archivos', () => ({ uploadMediaFile: vi.fn() }));
 vi.mock('../lib/archivosLectura', () => ({ rememberLocalPreview: vi.fn() }));
 vi.mock('../lib/cloudinary', () => ({ uploadToCloudinary: vi.fn() }));
-vi.mock('../lib/webhook', async () => {
-  const actual = await vi.importActual<typeof import('../lib/webhook')>('../lib/webhook');
+vi.mock('../lib/messagesApi', async () => {
+  const actual = await vi.importActual<typeof import('../lib/messagesApi')>('../lib/messagesApi');
   return { ...actual, sendToN8n: vi.fn() };
 });
 
@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 function usarPolo(): void {
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined));
 }
 
 function montarChat() {

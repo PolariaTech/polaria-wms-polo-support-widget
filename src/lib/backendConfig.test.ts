@@ -8,9 +8,9 @@ import {
 import { N8N_WEBHOOK_URL } from '../config';
 
 const POLO_URL = 'https://api.polaria.tech/webhook/mateo-support';
-const N8N_DEFAULT = { backend: 'n8n', webhookUrl: N8N_WEBHOOK_URL, archivosBase: null };
+const N8N_DEFAULT = { backend: 'n8n', messagesUrl: N8N_WEBHOOK_URL, archivosBase: null };
 const WARN_BACKEND = '[Mateo] backend no reconocido; se usa n8n';
-const WARN_URL = '[Mateo] webhookUrl no válida; se ignora';
+const WARN_URL = '[Mateo] messagesUrl no válida; se ignora';
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -38,10 +38,10 @@ describe('resolveBackendConfig y getBackendConfig — valores por defecto', () =
 });
 
 describe('resolveBackendConfig — backend', () => {
-  it('[W-CFG-02] backend polo con webhookUrl https devuelve archivosBase con el origen', () => {
-    expect(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined)).toEqual({
+  it('[W-CFG-02] backend polo con messagesUrl https devuelve archivosBase con el origen', () => {
+    expect(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined)).toEqual({
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
       archivosBase: 'https://api.polaria.tech',
     });
   });
@@ -61,70 +61,70 @@ describe('resolveBackendConfig — backend', () => {
   });
 
   it('un backend en mayúsculas no es reconocido y cae a n8n', () => {
-    expect(resolveBackendConfig({ backend: 'POLO', webhookUrl: POLO_URL }, undefined)).toEqual({
+    expect(resolveBackendConfig({ backend: 'POLO', messagesUrl: POLO_URL }, undefined)).toEqual({
       backend: 'n8n',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
       archivosBase: null,
     });
     expect(vi.mocked(console.warn)).toHaveBeenCalledWith(WARN_BACKEND);
   });
 });
 
-describe('resolveBackendConfig — webhookUrl', () => {
+describe('resolveBackendConfig — messagesUrl', () => {
   it('[W-CFG-05] javascript: se ignora, usa la URL por defecto y avisa una vez', () => {
-    const cfg = resolveBackendConfig({ webhookUrl: 'javascript:x' }, undefined);
-    expect(cfg.webhookUrl).toBe(N8N_WEBHOOK_URL);
+    const cfg = resolveBackendConfig({ messagesUrl: 'javascript:x' }, undefined);
+    expect(cfg.messagesUrl).toBe(N8N_WEBHOOK_URL);
     expect(vi.mocked(console.warn)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(console.warn)).toHaveBeenCalledWith(WARN_URL);
   });
 
   it('[W-CFG-05] http en un host que no es local se ignora, usa la URL por defecto y avisa una vez', () => {
-    const cfg = resolveBackendConfig({ webhookUrl: 'http://evil.test/x' }, undefined);
-    expect(cfg.webhookUrl).toBe(N8N_WEBHOOK_URL);
+    const cfg = resolveBackendConfig({ messagesUrl: 'http://evil.test/x' }, undefined);
+    expect(cfg.messagesUrl).toBe(N8N_WEBHOOK_URL);
     expect(vi.mocked(console.warn)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(console.warn)).toHaveBeenCalledWith(WARN_URL);
   });
 
   it('[W-CFG-05] http en localhost se usa tal cual y no avisa', () => {
     const local = 'http://localhost:3000/webhook/mateo-support';
-    expect(resolveBackendConfig({ backend: 'polo', webhookUrl: local }, undefined).webhookUrl).toBe(
+    expect(resolveBackendConfig({ backend: 'polo', messagesUrl: local }, undefined).messagesUrl).toBe(
       local,
     );
     expect(vi.mocked(console.warn)).not.toHaveBeenCalled();
   });
 
-  it('[W-CFG-05] una webhookUrl inválida usa el alias n8nWebhookUrl válido y avisa una vez', () => {
+  it('[W-CFG-05] una messagesUrl inválida usa el alias n8nWebhookUrl válido y avisa una vez', () => {
     const cfg = resolveBackendConfig(
-      { webhookUrl: 'javascript:x', n8nWebhookUrl: POLO_URL },
+      { messagesUrl: 'javascript:x', n8nWebhookUrl: POLO_URL },
       undefined,
     );
-    expect(cfg.webhookUrl).toBe(POLO_URL);
+    expect(cfg.messagesUrl).toBe(POLO_URL);
     expect(vi.mocked(console.warn)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(console.warn)).toHaveBeenCalledWith(WARN_URL);
   });
 
   it('[W-CFG-06] solo n8nWebhookUrl válida se usa', () => {
-    expect(resolveBackendConfig({ n8nWebhookUrl: POLO_URL }, undefined).webhookUrl).toBe(POLO_URL);
+    expect(resolveBackendConfig({ n8nWebhookUrl: POLO_URL }, undefined).messagesUrl).toBe(POLO_URL);
   });
 
-  it('[W-CFG-06] ambas válidas y distintas gana webhookUrl', () => {
+  it('[W-CFG-06] ambas válidas y distintas gana messagesUrl', () => {
     const otra = 'https://otro.polaria.tech/webhook/mateo-support';
     expect(
-      resolveBackendConfig({ webhookUrl: POLO_URL, n8nWebhookUrl: otra }, undefined).webhookUrl,
+      resolveBackendConfig({ messagesUrl: POLO_URL, n8nWebhookUrl: otra }, undefined).messagesUrl,
     ).toBe(POLO_URL);
   });
 
   it('una URL larga con query se usa tal cual y archivosBase conserva solo el origen', () => {
     const larga = `${POLO_URL}?sesion=${'a'.repeat(500)}`;
-    const cfg = resolveBackendConfig({ backend: 'polo', webhookUrl: larga }, undefined);
-    expect(cfg.webhookUrl).toBe(larga);
+    const cfg = resolveBackendConfig({ backend: 'polo', messagesUrl: larga }, undefined);
+    expect(cfg.messagesUrl).toBe(larga);
     expect(cfg.archivosBase).toBe('https://api.polaria.tech');
   });
 });
 
 describe('setBackendConfig y getBackendConfig', () => {
   it('getBackendConfig devuelve lo que se fijó con setBackendConfig', () => {
-    const cfg = resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined);
+    const cfg = resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined);
     setBackendConfig(cfg);
     expect(getBackendConfig()).toEqual(cfg);
   });

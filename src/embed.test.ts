@@ -89,22 +89,22 @@ describe('initMateoWidget — POL-137 identificación segura', () => {
 describe('initMateoWidget — backend en ejecución: configuración', () => {
   prepararContenedorBackend();
 
-  it('[W-CFG-08] fija el backend polo y su webhookUrl al montar', () => {
+  it('[W-CFG-08] fija el backend polo y su messagesUrl al montar', () => {
     initMateoWidget({
       container,
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
     });
 
     expect(getBackendConfig()).toEqual({
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
       archivosBase: 'https://api.polaria.tech',
     });
   });
 
-  it('[W-CFG-09] sin backend ni webhookUrl queda n8n y sin archivosBase', () => {
+  it('[W-CFG-09] sin backend ni messagesUrl queda n8n y sin archivosBase', () => {
     initMateoWidget({
       container,
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
@@ -123,7 +123,7 @@ describe('initMateoWidget — backend en ejecución: desmontaje y mount', () => 
       container,
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
     });
 
     unmountMateoWidget();
@@ -136,7 +136,7 @@ describe('initMateoWidget — backend en ejecución: desmontaje y mount', () => 
     mount(container, {
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
     });
 
     expect(getBackendConfig().backend).toBe('polo');

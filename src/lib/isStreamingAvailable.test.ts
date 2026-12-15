@@ -10,7 +10,7 @@ import { isStreamingAvailable } from './isStreamingAvailable';
 const POLO_URL = 'https://api.polaria.tech/webhook/mateo-support';
 
 function montarPolo(): void {
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined));
 }
 
 function montarN8n(): void {

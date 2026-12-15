@@ -15,7 +15,7 @@ function respuestaJson(body: unknown, status: number): Response {
 beforeEach(() => {
   __resetTokenManagerForTests();
   configureTokenFetcher(async () => ({ token: JWT_FALSO, expiresIn: 300 }));
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: URL_WEBHOOK }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: URL_WEBHOOK }, undefined));
 });
 
 afterEach(() => {
@@ -47,7 +47,7 @@ describe('sendFeedback', () => {
   });
 
   it('does not call fetch when the backend is n8n', async () => {
-    setBackendConfig(resolveBackendConfig({ backend: 'n8n', webhookUrl: URL_WEBHOOK }, undefined));
+    setBackendConfig(resolveBackendConfig({ backend: 'n8n', messagesUrl: URL_WEBHOOK }, undefined));
     const fetchFalso = vi.fn();
     vi.stubGlobal('fetch', fetchFalso);
 

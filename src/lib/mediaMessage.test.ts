@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildMediaMessage } from './mediaMessage';
-import { buildImageMessage, buildTextMessage, withSpeakerClaims } from './webhook';
+import { buildImageMessage, buildTextMessage, withSpeakerClaims } from './messagesApi';
 import cuerpos from '../test/cuerpos-widget.json';
 
 function toBase64UrlJson(value: unknown): string {

@@ -7,7 +7,7 @@
  * misma petición. Nunca lanza: los fallos salen como `estado: 'error'`.
  */
 import { postJsonToApi } from './apiPost';
-import { isSafeWebhookUrl } from './backendConfig';
+import { isSafeBackendUrl } from './backendConfig';
 
 export type FileLookup = { estado: 'listo'; url: string } | { estado: 'vencido' } | { estado: 'error' };
 
@@ -34,11 +34,11 @@ function urlFromBody(data: unknown): unknown {
 
 async function fetchFileUrl(key: string): Promise<FileLookup> {
   try {
-    const res = await postJsonToApi('/archivos/lectura', { key });
+    const res = await postJsonToApi('/files/sign-read', { key });
     if (res.status === 404) return { estado: 'vencido' };
     if (res.status !== 200) return { estado: 'error' };
     const url = urlFromBody((await res.json()) as unknown);
-    if (typeof url !== 'string' || !isSafeWebhookUrl(url)) return { estado: 'error' };
+    if (typeof url !== 'string' || !isSafeBackendUrl(url)) return { estado: 'error' };
     urlCache.set(key, { url, expiresAt: Date.now() + CACHE_TTL_MS });
     return { estado: 'listo', url };
   } catch {

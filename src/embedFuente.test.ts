@@ -34,7 +34,7 @@ function montar(backend: 'polo' | 'n8n'): void {
     container,
     tokenFetcher: async () => ({ token: 'dummy-jwt-fuente', expiresIn: 300 }),
     backend,
-    webhookUrl: backend === 'polo' ? POLO_URL : undefined,
+    messagesUrl: backend === 'polo' ? POLO_URL : undefined,
   });
 }
 

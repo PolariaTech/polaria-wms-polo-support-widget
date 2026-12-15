@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildTextMessage } from './webhook';
+import { buildTextMessage } from './messagesApi';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 import { sendWithStreaming, type StreamHandlers } from './streamedSend';
@@ -66,7 +66,7 @@ function enviar(handlers: StreamHandlers) {
 beforeEach(() => {
   __resetTokenManagerForTests();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined));
   configureTokenFetcher(async () => ({ token: widgetJwt(CLAIMS), expiresIn: 300 }));
 });
 

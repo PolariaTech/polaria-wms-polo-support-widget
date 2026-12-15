@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildImageMessage, buildTextMessage, sendToN8n } from './webhook';
+import { buildImageMessage, buildTextMessage, sendToN8n } from './messagesApi';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { N8N_WEBHOOK_URL } from '../config';
 import { t } from '../i18n';
@@ -163,7 +163,7 @@ describe('sendToN8n', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ unexpected: true })));
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
-    expect(reply).toEqual({ text: t('webhookUnexpectedReply'), isError: true });
+    expect(reply).toEqual({ text: t('unexpectedReplyFormat'), isError: true });
   });
 
   it('devuelve un error de conexión si la respuesta HTTP no es ok', async () => {
@@ -171,7 +171,7 @@ describe('sendToN8n', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('boom', { status: 500 })));
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
-    expect(reply).toEqual({ text: t('webhookConnectionError'), isError: true });
+    expect(reply).toEqual({ text: t('connectionError'), isError: true });
   });
 
   it('devuelve un error de auth sin llamar a fetch si no hay token disponible', async () => {
@@ -181,7 +181,7 @@ describe('sendToN8n', () => {
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
 
-    expect(reply).toEqual({ text: t('webhookAuthError'), isError: true });
+    expect(reply).toEqual({ text: t('sessionVerificationError'), isError: true });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -217,7 +217,7 @@ describe('sendToN8n', () => {
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
 
-    expect(reply).toEqual({ text: t('webhookAuthError'), isError: true });
+    expect(reply).toEqual({ text: t('sessionVerificationError'), isError: true });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -236,7 +236,7 @@ describe('sendToN8n', () => {
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
 
-    expect(reply).toEqual({ text: t('webhookAuthError'), isError: true });
+    expect(reply).toEqual({ text: t('sessionVerificationError'), isError: true });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -249,7 +249,7 @@ describe('sendToN8n', () => {
 
     const reply = await sendToN8n(buildTextMessage('hola', 'conv_test', 'msg_test'));
 
-    expect(reply).toEqual({ text: t('webhookAuthError'), isError: true });
+    expect(reply).toEqual({ text: t('sessionVerificationError'), isError: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -262,7 +262,7 @@ describe('[W-CFG-07] sendToN8n con backend polo', () => {
   it('envía el mensaje al webhook fijado por el host, no al de n8n', async () => {
     setBackendConfig(
       resolveBackendConfig(
-        { backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' },
+        { backend: 'polo', messagesUrl: 'https://api.polaria.tech/webhook/mateo-support' },
         undefined,
       ),
     );

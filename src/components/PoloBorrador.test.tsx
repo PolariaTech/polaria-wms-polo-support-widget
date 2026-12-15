@@ -26,8 +26,8 @@ vi.mock('../lib/archivos', async (importOriginal) => ({
   uploadMediaFile: subirArchivo,
 }));
 
-vi.mock('../lib/webhook', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/webhook')>()),
+vi.mock('../lib/messagesApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/messagesApi')>()),
   sendToN8n: enviarAlWebhook,
 }));
 

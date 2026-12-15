@@ -1,6 +1,6 @@
 /**
  * http.ts — Utilidad HTTP genérica compartida (antes vivía en cloudinary.ts,
- * pero `webhook.ts` también la usa para el webhook de n8n — no es específica
+ * pero `messagesApi.ts` también la usa para la ruta de mensajes — no es específica
  * de Cloudinary).
  */
 import { FETCH_TIMEOUT_MS } from '../config';

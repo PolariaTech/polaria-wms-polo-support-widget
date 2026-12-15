@@ -110,7 +110,7 @@ async function cerrarYEsperar(flujo: FlujoControlado, envio: Promise<void>): Pro
   });
 }
 
-function usarPolo(): void { setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined)); }
+function usarPolo(): void { setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined)); }
 
 function montarChat(persistUserMessageForN8n = vi.fn(async () => REMOTE_MESSAGE_ID)) {
   const addMessage = vi.fn();
@@ -293,7 +293,7 @@ describe('useChat con streaming: error previo al envío', () => {
 
     const respuestasIa = respuestasDeLaIa(chat.addMessage);
     expect(respuestasIa).toHaveLength(1);
-    expect(respuestasIa[0]?.[3]).toBe(t('webhookConnectionError'));
+    expect(respuestasIa[0]?.[3]).toBe(t('connectionError'));
     expect(respuestasIa[0]?.[6]).toBe(true);
     expect(chat.api().replyInProgress).toBeNull();
   });

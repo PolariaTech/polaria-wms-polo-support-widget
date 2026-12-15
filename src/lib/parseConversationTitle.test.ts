@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { withConversationTitle } from './parseCard';
-import type { N8nReply } from './webhook';
+import type { N8nReply } from './messagesApi';
 
 const PLAIN_REPLY: N8nReply = { text: 'Listo.', isError: false };
 

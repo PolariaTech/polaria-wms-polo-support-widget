@@ -4,7 +4,7 @@ import { FakeXhr } from '../test/fakeXhr';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 
-const FIRMA_URL = 'https://api.polaria.tech/archivos/firma';
+const FIRMA_URL = 'https://api.polaria.tech/files/sign-upload';
 const KEY = 'media/u1/conv-1/0b9f5a32-8c1e-4a4e-9a38-5b5d2a6f1c01.mp4';
 const S3_URL = 'https://bucket.s3.us-east-2.amazonaws.com/';
 const FIRMA_OK = { key: KEY, url: S3_URL, fields: { key: 'k', Policy: 'p' }, expires_in: 300 };
@@ -36,7 +36,7 @@ beforeEach(() => {
   FakeXhr.instances = [];
   vi.stubGlobal('XMLHttpRequest', FakeXhr);
   setBackendConfig(
-    resolveBackendConfig({ backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
+    resolveBackendConfig({ backend: 'polo', messagesUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
   );
   configureTokenFetcher(async () => ({ token: 'jwt-a', expiresIn: 300 }));
 });

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import es from '../i18n/es';
 import en from '../i18n/en';
 import { t } from '../i18n';
-import { buildTextMessage, sendToN8n } from './webhook';
+import { buildTextMessage, sendToN8n } from './messagesApi';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 import { sha256Hex } from './bodyHash';
@@ -65,7 +65,7 @@ function prepararPolo(): void {
   beforeEach(() => {
     __resetTokenManagerForTests();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined));
+    setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined));
     configureTokenFetcher(async () => ({ token: widgetJwt(CLAIMS), expiresIn: 300 }));
   });
 
@@ -166,10 +166,10 @@ describe('sendWithStreaming: eventos del stream', () => {
 describe('sendWithStreaming: forma inválida del evento final', () => {
   prepararPolo();
 
-  it('un done sin response string devuelve webhookUnexpectedReply', async () => {
+  it('un done sin response string devuelve unexpectedReplyFormat', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(sseResponse([frame('done', {})])));
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookUnexpectedReply'),
+      text: t('unexpectedReplyFormat'),
       isError: true,
     });
   });
@@ -191,24 +191,24 @@ describe('sendWithStreaming: autenticación', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('dos 401 seguidos devuelven webhookAuthError sin más reintentos', async () => {
+  it('dos 401 seguidos devuelven sessionVerificationError sin más reintentos', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({}, { status: 401 }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookAuthError'),
+      text: t('sessionVerificationError'),
       isError: true,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('si el obtenedor de token falla devuelve webhookAuthError y no llama a fetch', async () => {
+  it('si el obtenedor de token falla devuelve sessionVerificationError y no llama a fetch', async () => {
     configureTokenFetcher(async () => {
       throw new Error('sin sesión');
     });
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookAuthError'),
+      text: t('sessionVerificationError'),
       isError: true,
     });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -227,11 +227,11 @@ describe('sendWithStreaming: respuestas que no son stream', () => {
     expect(fromStream).toEqual(fromJson);
   });
 
-  it('HTTP 500 devuelve webhookConnectionError y llama a fetch una vez', async () => {
+  it('HTTP 500 devuelve connectionError y llama a fetch una vez', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({}, { status: 500 }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookConnectionError'),
+      text: t('connectionError'),
       isError: true,
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -253,15 +253,15 @@ describe('sendWithStreaming: cortes y fallos de red', () => {
     expect(handlers.onDelta).toHaveBeenCalledTimes(1);
   });
 
-  it('un cuerpo vacío sin eventos devuelve webhookConnectionError', async () => {
+  it('un cuerpo vacío sin eventos devuelve connectionError', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(sseResponse([])));
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookConnectionError'),
+      text: t('connectionError'),
       isError: true,
     });
   });
 
-  it('sin eventos durante la ventana de inactividad devuelve webhookConnectionError y aborta', async () => {
+  it('sin eventos durante la ventana de inactividad devuelve connectionError y aborta', async () => {
     vi.useFakeTimers();
     let primeraLectura: () => void = () => {};
     const lecturaIniciada = new Promise<void>((resolve) => {
@@ -278,15 +278,15 @@ describe('sendWithStreaming: cortes y fallos de red', () => {
     const resultado = enviar(crearManejadores());
     await lecturaIniciada;
     await vi.advanceTimersByTimeAsync(STREAM_INACTIVITY_MS);
-    await expect(resultado).resolves.toEqual({ text: t('webhookConnectionError'), isError: true });
+    await expect(resultado).resolves.toEqual({ text: t('connectionError'), isError: true });
     const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
     expect((init.signal as AbortSignal).aborted).toBe(true);
   });
 
-  it('un fallo de red antes de la respuesta devuelve webhookConnectionError', async () => {
+  it('un fallo de red antes de la respuesta devuelve connectionError', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')));
     await expect(enviar(crearManejadores())).resolves.toEqual({
-      text: t('webhookConnectionError'),
+      text: t('connectionError'),
       isError: true,
     });
   });

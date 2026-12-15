@@ -1,5 +1,5 @@
 /**
- * webhook.ts — Construcción y envío del payload al backend de n8n (POL-72).
+ * messagesApi.ts — Construcción y envío del payload a la ruta de mensajes del backend (POL-72).
  *
  * Body: `{ message_text, message_type, conversation_id, message_id }` + identidad
  * del hablante (`id_rol`, `rol`, `id_usuario`, …) leída del JWT. La autenticación
@@ -227,8 +227,8 @@ export function extractReplyText(parsed: unknown): N8nReply {
         : typeof parsed === 'object'
           ? `object(keys=${Object.keys(parsed as object).join(',')})`
           : typeof parsed;
-  console.warn(`[Mateo webhook] formato de respuesta no usable: ${shape}`);
-  return { text: t('webhookUnexpectedReply'), isError: true };
+  console.warn(`[Mateo messages] formato de respuesta no usable: ${shape}`);
+  return { text: t('unexpectedReplyFormat'), isError: true };
 }
 
 async function postMessage(message: OutgoingMessage, bearerToken: string): Promise<Response> {
@@ -240,11 +240,11 @@ async function postMessage(message: OutgoingMessage, bearerToken: string): Promi
   if (getBackendConfig().backend === 'polo') {
     headers['x-amz-content-sha256'] = await sha256Hex(body);
   }
-  return fetchWithTimeout(getBackendConfig().webhookUrl, { method: 'POST', headers, body });
+  return fetchWithTimeout(getBackendConfig().messagesUrl, { method: 'POST', headers, body });
 }
 
 /**
- * Envía un mensaje saliente al webhook de n8n y devuelve el texto de la
+ * Envía un mensaje saliente a la ruta de mensajes y devuelve el texto de la
  * respuesta de Mateo (o un mensaje de error legible si algo falla).
  *
  * Autenticación: adjunta `Authorization: Bearer <jwt>` con el token vigente
@@ -258,7 +258,7 @@ export async function sendToN8n(message: OutgoingMessage): Promise<N8nReply> {
   try {
     token = await getValidToken();
   } catch {
-    return { text: t('webhookAuthError'), isError: true };
+    return { text: t('sessionVerificationError'), isError: true };
   }
 
   try {
@@ -270,20 +270,20 @@ export async function sendToN8n(message: OutgoingMessage): Promise<N8nReply> {
       try {
         token = await forceRefresh();
       } catch {
-        return { text: t('webhookAuthError'), isError: true };
+        return { text: t('sessionVerificationError'), isError: true };
       }
       payload = withSpeakerClaims(message, token);
       res = await postMessage(payload, token);
       if (res.status === 401 || res.status === 403) {
-        return { text: t('webhookAuthError'), isError: true };
+        return { text: t('sessionVerificationError'), isError: true };
       }
     }
 
     if (!res.ok) {
       console.warn(
-        `[Mateo webhook] n8n respondió HTTP ${res.status} en ${getBackendConfig().webhookUrl}`,
+        `[Mateo messages] n8n respondió HTTP ${res.status} en ${getBackendConfig().messagesUrl}`,
       );
-      return { text: t('webhookConnectionError'), isError: true };
+      return { text: t('connectionError'), isError: true };
     }
 
     const raw = await res.text();
@@ -294,7 +294,7 @@ export async function sendToN8n(message: OutgoingMessage): Promise<N8nReply> {
       return { text: raw, isError: false };
     }
   } catch (err) {
-    console.warn('[Mateo webhook] fallo de red/timeout hacia n8n:', err);
-    return { text: t('webhookConnectionError'), isError: true };
+    console.warn('[Mateo messages] fallo de red/timeout hacia n8n:', err);
+    return { text: t('connectionError'), isError: true };
   }
 }

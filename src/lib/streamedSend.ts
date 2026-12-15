@@ -9,7 +9,7 @@
 import { getBackendConfig } from './backendConfig';
 import { forceRefresh, getValidToken } from './authToken';
 import { sha256Hex } from './bodyHash';
-import { extractReplyText, withSpeakerClaims, type N8nReply, type OutgoingMessage } from './webhook';
+import { extractReplyText, withSpeakerClaims, type N8nReply, type OutgoingMessage } from './messagesApi';
 import { withCard, withConversationTitle } from './parseCard';
 import { INACTIVITY_ERROR_MESSAGE, readSse, type SseEvent } from './sseReader';
 import { t } from '../i18n';
@@ -30,15 +30,15 @@ interface StreamState {
 type PostOutcome = { kind: 'response'; response: Response } | { kind: 'reply'; reply: N8nReply };
 
 function authErrorReply(): N8nReply {
-  return { text: t('webhookAuthError'), isError: true };
+  return { text: t('sessionVerificationError'), isError: true };
 }
 
 function connectionErrorReply(): N8nReply {
-  return { text: t('webhookConnectionError'), isError: true };
+  return { text: t('connectionError'), isError: true };
 }
 
 function unexpectedReply(): N8nReply {
-  return { text: t('webhookUnexpectedReply'), isError: true };
+  return { text: t('unexpectedReplyFormat'), isError: true };
 }
 
 function interruptedReply(): N8nReply {
@@ -55,7 +55,7 @@ function isInactivityError(error: unknown): boolean {
 
 async function postStream(message: OutgoingMessage, token: string, signal: AbortSignal): Promise<Response> {
   const body = JSON.stringify(withSpeakerClaims(message, token));
-  return fetch(getBackendConfig().webhookUrl, {
+  return fetch(getBackendConfig().messagesUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -117,12 +117,12 @@ const es = {
   storageImageTitle: 'Imagen',
   storageVideoTitle: 'Video',
 
-  // webhook.ts
-  webhookConnectionError: 'Error al conectar con el servidor.',
-  webhookUnexpectedReply: 'Recibí una respuesta con un formato inesperado.',
+  // messagesApi.ts
+  connectionError: 'Error al conectar con el servidor.',
+  unexpectedReplyFormat: 'Recibí una respuesta con un formato inesperado.',
 
-  // webhook.ts / authToken.ts (POL-72 — autenticación del canal web)
-  webhookAuthError: 'No se pudo verificar tu sesión. Intenta de nuevo en unos segundos.',
+  // messagesApi.ts / authToken.ts (POL-72 — autenticación del canal web)
+  sessionVerificationError: 'No se pudo verificar tu sesión. Intenta de nuevo en unos segundos.',
 
   // streamedSend.ts (respuesta cortada a mitad de stream)
   replyInterrupted: 'No pude terminar de atender tu mensaje. Si estabas confirmando un reporte, pídeme «mis solicitudes» antes de repetirlo: puede que ya haya quedado registrado.',

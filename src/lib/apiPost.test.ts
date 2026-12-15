@@ -4,7 +4,7 @@ import { sha256Hex } from './bodyHash';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 
-const FIRMA_URL = 'https://api.polaria.tech/archivos/firma';
+const FIRMA_URL = 'https://api.polaria.tech/files/sign-upload';
 const BODY = { conversation_id: 'conv-1', content_type: 'video/mp4', size_bytes: 41943040 };
 
 function firstHeaders(call: unknown[]): Record<string, string> {
@@ -14,7 +14,7 @@ function firstHeaders(call: unknown[]): Record<string, string> {
 
 beforeEach(() => {
   setBackendConfig(
-    resolveBackendConfig({ backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
+    resolveBackendConfig({ backend: 'polo', messagesUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined),
   );
 });
 
@@ -31,7 +31,7 @@ describe('postJsonToApi: cabecera y cuerpo', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await postJsonToApi('/archivos/firma', BODY);
+    await postJsonToApi('/files/sign-upload', BODY);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -61,7 +61,7 @@ describe('postJsonToApi: reintentos ante 401 y 403', () => {
       .mockResolvedValueOnce(new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await postJsonToApi('/archivos/firma', BODY);
+    const res = await postJsonToApi('/files/sign-upload', BODY);
 
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -87,7 +87,7 @@ describe('postJsonToApi: reintentos ante 401 y 403', () => {
       .mockResolvedValueOnce(new Response(null, { status: 403 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await postJsonToApi('/archivos/firma', BODY);
+    const res = await postJsonToApi('/files/sign-upload', BODY);
 
     expect(res.status).toBe(403);
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -100,7 +100,7 @@ describe('postJsonToApi: backend n8n', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(postJsonToApi('/archivos/firma', BODY)).rejects.toThrow('api-sin-backend-polo');
+    await expect(postJsonToApi('/files/sign-upload', BODY)).rejects.toThrow('api-sin-backend-polo');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCard, withCard } from './parseCard';
-import type { N8nReply } from './webhook';
+import type { N8nReply } from './messagesApi';
 
 const ITEM = {
   key: 'SOL-101',

@@ -12,7 +12,7 @@ import type { CardManual } from '../types';
 
 export type FeedbackValue = 'up' | 'down';
 
-/** Envía el pulgar al endpoint `/feedback` del mismo origen que el webhook. Nunca lanza. */
+/** Envía el pulgar al endpoint `/feedback` del mismo origen que la ruta de mensajes. Nunca lanza. */
 export async function sendFeedback(
   target: NonNullable<CardManual['target']>,
   value: FeedbackValue,
@@ -21,7 +21,7 @@ export async function sendFeedback(
   try {
     const token = await getValidToken();
     const body = JSON.stringify({ conversation_id: target.conversationId, message_id: target.messageId, value });
-    const url = new URL('/feedback', getBackendConfig().webhookUrl).href;
+    const url = new URL('/feedback', getBackendConfig().messagesUrl).href;
     await fetchWithTimeout(url, {
       method: 'POST',
       headers: {

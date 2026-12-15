@@ -64,8 +64,8 @@ También `{ "reply": "..." }` o `{ "text": "..." }` (en ese orden). Si el body n
 | Situación | Qué ve el usuario | `isError` |
 |---|---|---|
 | No hay token / fetcher falló / 401 tras refresh | `webhookAuthError` (cierra chat vía `onAuthError`) | `true` |
-| HTTP no-2xx (distinto de auth) | `webhookConnectionError` | `true` |
-| Timeout / red | `webhookConnectionError` | `true` |
+| HTTP no-2xx (distinto de auth) | `connectionError` | `true` |
+| Timeout / red | `connectionError` | `true` |
 | 200 sin `output`/`reply`/`text` string | `webhookUnexpectedReply` | `true` |
 
 ### Probarlo manualmente
@@ -116,7 +116,7 @@ Usa solo `secure_url` validada con `new URL(...)`.
 
 ### Variante `polo` (API de Polo, spec 014)
 
-Con `backend: 'polo'` el mismo `POST {webhookUrl}` lleva `media_key` y `media_caption` (si hay pie) en vez de `image_url`, `message_url` e `image_caption`, para `message_type` `image` o `video` (la API también acepta `audio`, pero el widget no lo envía); `message_text` va vacío o con el pie. Todo `POST` agrega la cabecera `x-amz-content-sha256` con el SHA-256 del cuerpo (CloudFront con OAC la exige). Antes de enviar, el archivo se sube a S3: `POST /archivos/firma` devuelve una política firmada y la clave `media/<usuario>/<conversación>/<uuid>.<ext>`, la subida va por XHR (con progreso) y `POST /archivos/lectura` devuelve una URL firmada de 300 s para mostrar el archivo. Cuerpos de ejemplo: `src/test/cuerpos-widget.json`, copia idéntica de la de la API (`specs/014-widget/contracts/`).
+Con `backend: 'polo'` el mismo `POST {messagesUrl}` lleva `media_key` y `media_caption` (si hay pie) en vez de `image_url`, `message_url` e `image_caption`, para `message_type` `image` o `video` (la API también acepta `audio`, pero el widget no lo envía); `message_text` va vacío o con el pie. Todo `POST` agrega la cabecera `x-amz-content-sha256` con el SHA-256 del cuerpo (CloudFront con OAC la exige). Antes de enviar, el archivo se sube a S3: `POST /archivos/firma` devuelve una política firmada y la clave `media/<usuario>/<conversación>/<uuid>.<ext>`, la subida va por XHR (con progreso) y `POST /archivos/lectura` devuelve una URL firmada de 300 s para mostrar el archivo. Cuerpos de ejemplo: `src/test/cuerpos-widget.json`, copia idéntica de la de la API (`specs/014-widget/contracts/`).
 
 ### Dictado (servicio de voz del navegador)
 

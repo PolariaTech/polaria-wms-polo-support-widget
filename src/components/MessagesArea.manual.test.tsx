@@ -23,7 +23,7 @@ let host: HTMLDivElement | null = null;
 
 beforeEach(() => {
   setLocale('es');
-  setBackendConfig(resolveBackendConfig({ backend: 'polo', webhookUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined));
+  setBackendConfig(resolveBackendConfig({ backend: 'polo', messagesUrl: 'https://api.polaria.tech/webhook/mateo-support' }, undefined));
   host = document.createElement('div');
   document.body.appendChild(host);
   raiz = createRoot(host);

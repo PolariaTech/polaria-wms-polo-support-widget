@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildTextMessage, sendToN8n } from './webhook';
+import { buildTextMessage, sendToN8n } from './messagesApi';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import type { CardList } from '../types';
 

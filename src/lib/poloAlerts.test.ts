@@ -32,12 +32,12 @@ describe('alertas de Polo sin SweetAlert2: sesión de auth', () => {
     });
   });
 
-  it('[W-ALE-02] showAuthSessionError en n8n sigue llamando a Swal.fire con webhookAuthError', async () => {
+  it('[W-ALE-02] showAuthSessionError en n8n sigue llamando a Swal.fire con sessionVerificationError', async () => {
     setBackendConfig(N8N);
     await showAuthSessionError();
     expect(disparar).toHaveBeenCalledTimes(1);
     expect(disparar).toHaveBeenCalledWith(
-      expect.objectContaining({ icon: 'error', title: t('webhookAuthError'), text: t('webhookAuthError') }),
+      expect.objectContaining({ icon: 'error', title: t('sessionVerificationError'), text: t('sessionVerificationError') }),
     );
     expect(obtenerEstadoAlertas().dialogo).toBeNull();
   });

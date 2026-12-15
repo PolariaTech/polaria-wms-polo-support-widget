@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildTextMessage, sendToN8n } from './webhook';
+import { buildTextMessage, sendToN8n } from './messagesApi';
 import { __resetTokenManagerForTests, configureTokenFetcher } from './authToken';
 import { resetBackendConfig, resolveBackendConfig, setBackendConfig } from './backendConfig';
 import { sha256Hex } from './bodyHash';
@@ -27,7 +27,7 @@ const POLO_URL = 'https://api.polaria.tech/webhook/mateo-support';
 
 function montarPolo(): void {
   setBackendConfig(
-    resolveBackendConfig({ backend: 'polo', webhookUrl: POLO_URL }, undefined),
+    resolveBackendConfig({ backend: 'polo', messagesUrl: POLO_URL }, undefined),
   );
 }
 

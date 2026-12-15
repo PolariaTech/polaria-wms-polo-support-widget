@@ -3,11 +3,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChat, type UseChatResult } from './useChat';
 import { clearCards, getCard } from '../lib/cardStore';
-import { sendToN8n } from '../lib/webhook';
+import { sendToN8n } from '../lib/messagesApi';
 import type { CardList, CardManual } from '../types';
 
-vi.mock('../lib/webhook', async () => {
-  const actual = await vi.importActual<typeof import('../lib/webhook')>('../lib/webhook');
+vi.mock('../lib/messagesApi', async () => {
+  const actual = await vi.importActual<typeof import('../lib/messagesApi')>('../lib/messagesApi');
   return {
     ...actual,
     sendToN8n: vi.fn(),

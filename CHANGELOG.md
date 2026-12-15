@@ -6,6 +6,9 @@ La versión de **producto** Polaria WMS (web + API + BD + este widget) es **2.7.
 
 ## [Unreleased]
 
+### Changed
+- Rutas en inglés de la API de Polo (spec 009, POL-430): la subida y la lectura de archivos usan `/files/sign-upload` y `/files/sign-read`. La opción de montaje `webhookUrl` pasa a `messagesUrl` (`n8nWebhookUrl` sigue como alias), `lib/webhook.ts` pasa a `lib/messagesApi.ts` y cambian los nombres de tres claves de i18n, sin cambiar sus textos. Con `backend: 'polo'` requiere la API con esas rutas.
+
 ### Added
 - Tarjeta de manual y satisfacción en el modo `polo` (spec 015, POL-514): la respuesta del manual muestra debajo del texto la fuente y «¿Te sirvió?». El pulgar se envía a `POST /feedback` sin bloquear el chat y sin mostrar errores; con pulgar abajo se ofrece «Registrar solicitud» o «No, gracias», que se desactivan cuando la persona ya escribió después. 
 - Título de la conversación desde la API (spec 015, POL-514): si la respuesta trae `conversationTitle`, el widget lo usa como título local de la conversación (gana el último) y lo ignora si falta, está en blanco o la respuesta es un error. Con historial remoto también lo guarda en el servidor (`PATCH /mateo/conversaciones/:id`); si falla, solo avisa en la consola.

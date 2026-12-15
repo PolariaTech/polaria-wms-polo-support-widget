@@ -170,7 +170,7 @@ export function refreshToken(): Promise<string> {
   return inFlightRefresh;
 }
 
-/** Fuerza un refresh ignorando el token actual en memoria — camino reactivo ante un 401 de `sendToN8n` (ver webhook.ts). */
+/** Fuerza un refresh ignorando el token actual en memoria — camino reactivo ante un 401 de `sendToN8n` (ver messagesApi.ts). */
 export function forceRefresh(): Promise<string> {
   clearToken();
   return refreshToken();

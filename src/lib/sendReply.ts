@@ -5,8 +5,8 @@
 import type { ReplyHandlers } from '../hooks/useReplyInProgress';
 import { isStreamingAvailable } from './isStreamingAvailable';
 import { sendWithStreaming } from './streamedSend';
-import type { N8nReply, OutgoingMessage } from './webhook';
-import { sendToN8n } from './webhook';
+import type { N8nReply, OutgoingMessage } from './messagesApi';
+import { sendToN8n } from './messagesApi';
 
 export interface ReplyContext {
   handlers: (convId: string) => ReplyHandlers;

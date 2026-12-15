@@ -24,7 +24,7 @@ describe('initMateoWidget — preferencia de streaming', () => {
       container,
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
       streaming: false,
     });
     expect(isStreamingAvailable()).toBe(false);
@@ -36,7 +36,7 @@ describe('initMateoWidget — preferencia de streaming', () => {
       container,
       tokenFetcher: async () => ({ token: 'jwt-x', expiresIn: 300 }),
       backend: 'polo',
-      webhookUrl: POLO_URL,
+      messagesUrl: POLO_URL,
     });
     expect(isStreamingAvailable()).toBe(true);
     handle.unmount();
