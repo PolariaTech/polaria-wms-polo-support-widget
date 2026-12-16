@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import { t } from '../../i18n';
+import { flattenInlineText, parseInline } from '../../lib/parseInline';
+import { InlineText } from './InlineText';
 
 export interface ChatStepItem {
   title: string;
@@ -101,7 +103,7 @@ export function ChatSteps({ items, onAskStep, disabled = false }: ChatStepsProps
                           : 'text-[rgba(248,248,246,0.92)]'
                       }`}
                     >
-                      {item.title}
+                      <InlineText nodes={parseInline(item.title)} />
                     </span>
                     <svg
                       className={`mt-[2px] h-[12px] w-[12px] shrink-0 text-[rgba(248,248,246,0.4)] transition-transform duration-200 ${
@@ -126,7 +128,7 @@ export function ChatSteps({ items, onAskStep, disabled = false }: ChatStepsProps
               >
                 {item.detail ? (
                   <p className="chat-msg-text leading-[18px] text-[rgba(248,248,246,0.7)] mb-[8px]">
-                    {item.detail}
+                    <InlineText nodes={parseInline(item.detail)} />
                   </p>
                 ) : (
                   <p className="chat-msg-text leading-[18px] text-[rgba(248,248,246,0.4)] mb-[8px]">
@@ -140,7 +142,7 @@ export function ChatSteps({ items, onAskStep, disabled = false }: ChatStepsProps
                     disabled={disabled}
                     className="inline-flex items-center gap-[5px] rounded-[8px] border border-[rgba(0,229,204,0.28)] bg-[rgba(0,229,204,0.08)] px-[10px] py-[5px] text-[11px] font-medium text-[#00e5cc] transition hover:bg-[rgba(0,229,204,0.14)] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5CC]"
                     onClick={() =>
-                      onAskStep(t('stepsAskPrompt', { step: item.title }))
+                      onAskStep(t('stepsAskPrompt', { step: flattenInlineText(parseInline(item.title)) }))
                     }
                   >
                     <svg className="h-[12px] w-[12px]" viewBox="0 0 16 16" fill="none" aria-hidden="true">

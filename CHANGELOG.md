@@ -6,6 +6,9 @@ La versión de **producto** Polaria WMS (web + API + BD + este widget) es **2.7.
 
 ## [Unreleased]
 
+### Fixed
+- Formato de las respuestas de Polo: los títulos y detalles de los pasos y los encabezados de las tablas se pintaban con los asteriscos literales (`**texto**`). Ahora llevan el mismo formato en línea que el resto del mensaje. También se reconocen `__negrita__`, `~~tachado~~`, `***negrita cursiva***` y los títulos `####`.
+
 ### Changed
 - Rutas en inglés de la API de Polo (spec 009, POL-430): la subida y la lectura de archivos usan `/files/sign-upload` y `/files/sign-read`. La opción de montaje `webhookUrl` pasa a `messagesUrl` (`n8nWebhookUrl` sigue como alias), `lib/webhook.ts` pasa a `lib/messagesApi.ts` y cambian los nombres de tres claves de i18n, sin cambiar sus textos. Con `backend: 'polo'` requiere la API con esas rutas.
 

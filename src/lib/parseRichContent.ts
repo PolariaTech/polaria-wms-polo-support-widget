@@ -6,13 +6,11 @@
  * No usa HTML crudo: el AST se traduce a nodos React en los componentes rich/.
  */
 
-export type InlineNode =
-  | { type: 'text'; text: string }
-  | { type: 'bold'; children: InlineNode[] }
-  | { type: 'italic'; children: InlineNode[] }
-  | { type: 'strike'; children: InlineNode[] }
-  | { type: 'code'; text: string }
-  | { type: 'link'; href: string; children: InlineNode[]; download?: boolean };
+import { flattenInlineText, linkNode, parseInline } from './parseInline';
+import type { InlineNode } from './parseInline';
+
+export { parseInline };
+export type { InlineNode };
 
 export type RichBlock =
   | { type: 'paragraph'; children: InlineNode[] }
@@ -28,23 +26,12 @@ export type RichBlock =
 const STEP_RE =
   /^(?:(?:paso|step)\s*)?(\d+)[.):\-–—]\s+(.+)$/i;
 const BULLET_RE = /^[-*•]\s+(.+)$/;
-const HEADING_RE = /^(#{1,3})\s+(.+)$/;
+const HEADING_RE = /^(#{1,6})\s+(.+)$/;
 const CALLOUT_RE = /^(nota|importante|aviso|advertencia|tip|consejo|info)\s*:\s*(.+)$/i;
 const DIVIDER_RE = /^-{3,}$|^\*{3,}$|^_{3,}$/;
 const QUOTE_RE = /^>\s+(.+)$/;
 const PRE_FENCE_RE = /^```/;
 const FILE_NAME_RE = /\.(pdf|docx?|xlsx?|pptx?|txt|csv|zip)$/i;
-
-function sanitizeHref(raw: string): string | null {
-  const trimmed = raw.trim().replace(/[),.;:!?]+$/g, '');
-  try {
-    const url = new URL(trimmed);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
 
 function isDriveHref(href: string): boolean {
   try {
@@ -53,21 +40,6 @@ function isDriveHref(href: string): boolean {
   } catch {
     return false;
   }
-}
-
-function linkNode(href: string, children: InlineNode[], download = false): InlineNode {
-  return download ? { type: 'link', href, children, download: true } : { type: 'link', href, children };
-}
-
-function flattenInlineText(nodes: InlineNode[]): string {
-  return nodes
-    .map((node) => {
-      if (node.type === 'text' || node.type === 'code') return node.text;
-      if (node.type === 'link') return flattenInlineText(node.children) || node.href;
-      if ('children' in node) return flattenInlineText(node.children);
-      return '';
-    })
-    .join('');
 }
 
 function findFirstHref(nodes: InlineNode[]): string | null {
@@ -150,63 +122,6 @@ function normalizeRow(cells: string[], width: number): string[] {
   const next = cells.slice(0, width);
   while (next.length < width) next.push('');
   return next;
-}
-
-/**
- * Formato inline estilo WhatsApp (solo diseño visual):
- * - `*negrita*` / `**negrita**`
- * - `_cursiva_`
- * - `~tachado~`
- * - `` `mono` `` / ```mono``` en una línea
- */
-export function parseInline(text: string): InlineNode[] {
-  if (!text) return [];
-
-  const nodes: InlineNode[] = [];
-  const pattern =
-    /\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<>"'`\]]+)|```([^`]+?)```|\*\*(.+?)\*\*|\*([^*\n]+?)\*|(?<![A-Za-z0-9])_([^_\n]+?)_(?![A-Za-z0-9.])|~([^~\n]+?)~|`([^`\n]+?)`/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push({ type: 'text', text: text.slice(lastIndex, match.index) });
-    }
-    const markdownHref = match[2] !== undefined ? sanitizeHref(match[2]) : null;
-    const bareRaw = match[3];
-    const bareHref = bareRaw !== undefined ? sanitizeHref(bareRaw) : null;
-    if (markdownHref) {
-      // Mostrar la URL, no el rótulo ("Ver documento").
-      nodes.push(linkNode(markdownHref, [{ type: 'text', text: markdownHref }]));
-    } else if (bareHref && bareRaw !== undefined) {
-      const stripped = bareRaw.replace(/[),.;:!?]+$/g, '');
-      const trailingLen = bareRaw.length - stripped.length;
-      nodes.push(linkNode(bareHref, [{ type: 'text', text: bareHref }]));
-      lastIndex = match.index + match[0].length - trailingLen;
-      continue;
-    } else if (match[2] !== undefined || match[3] !== undefined) {
-      nodes.push({ type: 'text', text: match[0] });
-    } else if (match[4] !== undefined) {
-      nodes.push({ type: 'code', text: match[4] });
-    } else if (match[5] !== undefined) {
-      nodes.push({ type: 'bold', children: parseInline(match[5]) });
-    } else if (match[6] !== undefined) {
-      nodes.push({ type: 'bold', children: parseInline(match[6]) });
-    } else if (match[7] !== undefined) {
-      nodes.push({ type: 'italic', children: parseInline(match[7]) });
-    } else if (match[8] !== undefined) {
-      nodes.push({ type: 'strike', children: parseInline(match[8]) });
-    } else if (match[9] !== undefined) {
-      nodes.push({ type: 'code', text: match[9] });
-    }
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < text.length) {
-    nodes.push({ type: 'text', text: text.slice(lastIndex) });
-  }
-
-  return nodes.length > 0 ? nodes : [{ type: 'text', text }];
 }
 
 function calloutTone(label: string): 'info' | 'warning' | 'tip' {

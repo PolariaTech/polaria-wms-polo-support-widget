@@ -23,7 +23,7 @@ export function ChatTable({ headers, rows }: ChatTableProps) {
                   scope="col"
                   className="px-[12px] py-[10px] text-[10px] font-semibold uppercase tracking-[0.04em] text-[rgba(248,248,246,0.5)] whitespace-nowrap border-b border-[rgba(248,248,246,0.08)]"
                 >
-                  {header || '—'}
+                  {header ? <InlineText nodes={parseInline(header)} /> : '—'}
                 </th>
               ))}
             </tr>
